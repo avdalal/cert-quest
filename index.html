@@ -650,12 +650,41 @@
       for(const f of ["lessons","questions","easy"]) await loadScript(`exams/${ex.id}/${f}.js`);
       return;
     }
-    const src = `exams/${ex.id}.enc`;
-    const r = await fetch(src, {cache:"no-cache"});
+    // קודם הקובץ הדחוס (.genc, בערך פי 3.5 קטן יותר). דפדפן בלי DecompressionStream, או אתר ישן בלי הקובץ, מקבל את .enc.
+    const gz = typeof DecompressionStream === "function";
+    let src = `exams/${ex.id}.${gz ? "genc" : "enc"}`;
+    let r = await fetch(src, {cache:"no-cache"});
+    if(!r.ok && gz){ src = `exams/${ex.id}.enc`; r = await fetch(src, {cache:"no-cache"}); }
     if(!r.ok) throw src;
     let code;
-    try{ code = await decrypt(await r.json(), key); }catch(e){ throw src; }
+    try{
+      const box = JSON.parse(await readWithProgress(r, src.endsWith(".genc") && LOCK.sizes ? LOCK.sizes[ex.id] : 0, ex));
+      if(box.z === "gzip"){
+        const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(box.iv)}, key, b64(box.ct));
+        code = await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+      } else code = await decrypt(box, key);
+    }catch(e){ console.warn("could not open", src, e); throw src; }
     new Function(code)(); // הקבצים המפוענחים רק מגדירים window.QUESTIONS / LESSONS / EASY / LESSONS_EASY
+  }
+  // מוריד את הקובץ ומראה כמה כבר ירד (באחוזים כשהגודל ידוע). ככה טעינה איטית לא נראית כמו מסך תקוע.
+  async function readWithProgress(r, total, ex){
+    if(!r.body || !r.body.getReader) return r.text();
+    const reader = r.body.getReader(), parts = [];
+    let got = 0, shown = 0;
+    for(;;){
+      const {done, value} = await reader.read();
+      if(done) break;
+      parts.push(value); got += value.length;
+      if(Date.now() - shown > 150){
+        shown = Date.now();
+        const el = $("#loadmsg");
+        if(el) el.textContent = total ? `${Math.min(99, Math.round(got / total * 100))}% · ${Math.round(got / 1024)} מתוך ${Math.round(total / 1024)} KB`
+                                      : `${Math.round(got / 1024)} KB`;
+      }
+    }
+    const all = new Uint8Array(got); let at = 0;
+    for(const p of parts){ all.set(p, at); at += p.length; }
+    return new TextDecoder().decode(all);
   }
 
   const loadScript = src => new Promise((ok, fail) => {
@@ -668,7 +697,9 @@
     if(!ex) return picker();
     flushSync(); // תשובות אחרונות מהמבחן הקודם (הסנכרון לוקח את הנתונים עכשיו, לפני ההחלפה)
     const my = ++loadSeq; run = null;
-    $("#screen").innerHTML = `<p class="sub">טוען את ${esc(ex.name)} ${esc(ex.level)}…</p>`;
+    $("#screen").innerHTML = `<div class="card" style="text-align:center"><p style="margin:0 0 6px"><b>⏳ טוען את ${esc(ex.name)} ${esc(ex.level)}…</b></p>
+      <p class="sub" style="margin:0" id="loadmsg">${LOCK ? "מוריד את השאלות וקטעי הלימוד" : ""}</p>
+      ${LOCK ? `<p class="lnote" style="margin-top:8px">בפעם הראשונה אחרי עדכון לוקח יותר זמן. אחר כך הדפדפן זוכר את התוכן.</p>` : ""}</div>`;
     Object.assign(window, {QUESTIONS:[], LESSONS:{}, EASY:{}, LESSONS_EASY:{}});
     try{
       await loadExamData(ex);
