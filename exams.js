@@ -2,7 +2,7 @@
 // count = מספר השאלות במבחן. tools/check.js בודק שהוא תואם לקובץ השאלות.
 window.EXAMS = [
   { id: "associate-foundations",  emoji: "🌱", name: "Claude Certified Associate", level: "Foundations",  count: 0 },
-  { id: "developer-foundations",  emoji: "🛠️", name: "Claude Certified Developer", level: "Foundations",  code: "CCDV-F", count: 81 },
+  { id: "developer-foundations",  emoji: "🛠️", name: "Claude Certified Developer", level: "Foundations",  code: "CCDV-F", count: 103 },
   { id: "developer-professional", emoji: "⚙️", name: "Claude Certified Developer", level: "Professional", count: 0 },
   { id: "architect-foundations",  emoji: "🏛️", name: "Claude Certified Architect", level: "Foundations",  count: 0 },
   { id: "architect-professional", emoji: "🏗️", name: "Claude Certified Architect", level: "Professional", count: 0 }
