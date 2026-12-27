@@ -135,13 +135,48 @@
   .conf{position:fixed;top:-30px;font-size:24px;z-index:60;pointer-events:none;animation:fall 2.6s linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
   .kbd{color:var(--muted);font-size:12px;margin-top:10px;text-align:center}
+
+  /* navigation */
+  .nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .nav:empty{display:none}
+  .nav button,.pill{appearance:none;font-family:inherit;cursor:pointer;background:var(--card);border:1px solid var(--line);
+    color:var(--muted);border-radius:99px;padding:7px 13px;font-size:13.5px;font-weight:700}
+  .nav button:hover,.pill:hover{color:var(--text);border-color:var(--accent)}
+  .nav button[aria-current="page"],.pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pill small{font-weight:400;opacity:.85}
+  .barline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:13px}
+  .barline .lbl2{direction:ltr;unicode-bidi:plaintext}
+  .crumbs{color:var(--muted);font-size:13px;margin-top:16px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .linkbtn{appearance:none;background:none;border:0;padding:0;color:#9fb4ff;cursor:pointer;font:inherit;text-decoration:underline;text-align:start}
+  .toc ol{margin:10px 0 0;padding-inline-start:22px;line-height:1.9}
+  .grp{margin:20px 0 0;font-size:15px;color:var(--gold);direction:ltr;text-align:left}
+  .list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .li{appearance:none;display:flex;gap:10px;align-items:flex-start;width:100%;background:var(--card2);border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--text);font-family:inherit;font-size:14.5px;text-align:start}
+  .li:hover{border-color:var(--accent)}
+  .li .le{flex:none;font-size:20px;line-height:1.3}
+  .li .lt{flex:1;min-width:0;line-height:1.5;overflow-wrap:anywhere}
+  .li .lm{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .li .en{display:block;direction:ltr;text-align:left}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .pager{justify-content:space-between}
+  .pager .btn{flex:1;min-width:0;text-align:start;line-height:1.35}
+  .pager .btn small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:3px;overflow-wrap:anywhere}
+  details.miss{cursor:pointer}
+  details.miss summary{list-style-position:inside}
+  details.miss .mbody{direction:rtl;text-align:right;margin-top:8px;cursor:default}
+  .totop{position:fixed;bottom:18px;left:18px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card2);color:var(--text);font-size:20px;cursor:pointer;box-shadow:0 6px 18px #0008;display:none}
+  .totop.on{display:block}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="hud" id="hud"></div>
+  <nav class="nav" id="nav" aria-label="ניווט"></nav>
   <div id="screen"></div>
 </div>
+<button class="totop" id="totop" aria-label="לראש העמוד" title="לראש העמוד">↑</button>
 
 <script src="exams.js"></script>
 <script src="firebase-config.js"></script>
@@ -171,6 +206,7 @@
     if(exam){ lsSet(progKey(exam.id), {xp: save.xp, stats: save.stats}); scheduleSync(); }
   };
   let run = null, loadSeq = 0;
+  let navCur = null, playPushed = false, lastRun = null, lessonCache = null, libQuery = "", bankState = {f:"all", t:"", q:""};
 
   /* ---------- password lock (only on the public site) ---------- */
   // באתר הציבורי (GitHub Pages) קבצי השאלות מוצפנים, ו-tools/build-site.js מוסיף ל-exams.js את SITE_LOCK.
@@ -442,7 +478,7 @@
     s.src = src; s.onload = () => { s.remove(); ok(); }; s.onerror = () => { s.remove(); fail(src); };
     document.body.appendChild(s);
   });
-  async function openExam(id){
+  async function openExam(id, sub){
     const ex = EXAMS.find(e => e.id === id);
     if(!ex) return picker();
     flushSync(); // תשובות אחרונות מהמבחן הקודם (הסנכרון לוקח את הנתונים עכשיו, לפני ההחלפה)
@@ -464,12 +500,44 @@
     const mine = mergeSaves(lsGet(progKey(ex.id)), anon);
     save = Object.assign({}, DEF, lsGet(PREFS)||{}, mine);
     if(anon){ lsSet(progKey(ex.id), mine); try{ localStorage.removeItem(examKey(ex.id)); }catch(e){} }
-    home();
+    lessonCache = null; lastRun = null;
+    show(sub);
     syncNow();
   }
+  // כתובת: #<מבחן>/<מסך>, כדי שכפתור "אחורה" בדפדפן ובטלפון יחזור למסך הקודם ולא יצא מהמבחן.
+  // מסכים: (ריק) נושאים · study/<מספר נושא> · lessons · lesson/<id> · bank · play (סבב פעיל)
   function route(){
-    const id = decodeURIComponent(location.hash.slice(1));
-    if(EXAMS.some(e => e.id === id)) openExam(id); else picker();
+    const h = decodeURIComponent(location.hash.slice(1)), k = h.indexOf("/");
+    const id = k < 0 ? h : h.slice(0, k), sub = k < 0 ? "" : h.slice(k + 1);
+    if(!EXAMS.some(e => e.id === id)) return picker();
+    if(exam && exam.id === id) return show(sub);
+    openExam(id, sub);
+  }
+  function show(sub){
+    const [p, a] = (sub || "").split("/");
+    if(p === "play"){
+      if(run) return run.done ? end(true) : step();
+      if(lastRun){ run = lastRun; return end(true); } // "אחורה" מקטע לימוד שנפתח ממסך הסיכום
+      return go("", {replace:true}); // רענון באמצע סבב: חוזרים לנושאים
+    }
+    run = null; playPushed = false;
+    if(p === "study" && a !== undefined && TOPICS[+a] !== undefined) return readTopic(+a);
+    if(p === "lessons") return library();
+    if(p === "lesson" && a && LES[a]) return lessonPage(a);
+    if(p === "bank") return bank();
+    if(sub) history.replaceState(null, "", "#" + exam.id);
+    home();
+  }
+  function go(path, opts){
+    const target = "#" + exam.id + (path ? "/" + path : "");
+    if(decodeURIComponent(location.hash) === target) return show(path);
+    if(opts && opts.replace){ history.replaceState(null, "", target); return show(path); }
+    location.hash = target; // hashchange -> route -> show
+  }
+  // יציאה מסבב: אם הגענו אליו מתוך המשחק, חוזרים אחורה בהיסטוריה (כך "אחורה" לא מחזיר לסבב שנגמר)
+  function leaveRun(ask){
+    if(ask && run && !run.done && (run.i > 0 || run.answered) && !confirm("לצאת מהסבב? התשובות שכבר ענית נשמרו.")) return;
+    if(playPushed){ playPushed = false; history.back(); } else go("", {replace:true});
   }
 
   /* ---------- sound ---------- */
@@ -583,11 +651,28 @@
        <button class="snd" id="snd" title="צליל">${save.sound?"🔊":"🔇"}</button>`;
     $("#snd").onclick = () => { save.sound=!save.sound; persist(); hud(); };
     $("#simp").onclick = () => { save.simple=!save.simple; persist(); hud(); refreshTexts(); };
+    nav();
+  }
+
+  /* ---------- top navigation ---------- */
+  // navCur: "" נושאים · "lessons" · "bank" · "play" (בסבב אף לשונית לא מסומנת). בלי מבחן פתוח אין ניווט.
+  function nav(){
+    const el = $("#nav");
+    if(!exam){ el.innerHTML = ""; return; }
+    const tabs = [["", "🏠 נושאים"], ["lessons", "📚 קטעי לימוד"], ["bank", "📋 בנק שאלות"], ["exams", "🎓 מבחנים"]];
+    el.innerHTML = tabs.map(([p, l]) => `<button type="button" data-nav="${p}" ${p === navCur ? 'aria-current="page"' : ""}>${l}</button>`).join("");
+    el.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => {
+      const p = b.dataset.nav;
+      if(run && p === "") return leaveRun(true);
+      if(run && !run.done && (run.i > 0 || run.answered) && !confirm("לצאת מהסבב? התשובות שכבר ענית נשמרו.")) return;
+      if(p === "exams"){ location.hash = ""; return; }
+      go(p);
+    });
   }
 
   /* ---------- exam picker ---------- */
   function picker(){
-    flushSync(); ++loadSeq; run = null; exam = null; hud();
+    flushSync(); ++loadSeq; run = null; exam = null; navCur = null; hud();
     $("#screen").innerHTML = `
       <h1>⚔️ Claude Cert Quest</h1>
       <p class="sub">בוחרים מבחן ואז נושא. לפני כל נושא יש קטע לימוד קצר, ואחרי כל תשובה מקבלים הסבר לכל אפשרות.</p>
@@ -616,9 +701,10 @@
 
   /* ---------- home: topics ---------- */
   function home(){
-    run = null; hud();
+    run = null; navCur = ""; hud();
     const miss = missedIds().length;
     const done = QS.filter(isRight).length;
+    const fresh = QS.filter(q => !save.stats[q.id]).length;
     $("#screen").innerHTML = `
       <h1>⚔️ ${esc(exam.name)}</h1>
       <p class="sub"><b>${esc(exam.level)}${exam.code?" · "+esc(exam.code):""}</b> · בוחרים נושא, קוראים קטע לימוד קצר, ואז נלחמים בשאלות. אחרי כל תשובה מקבלים הסבר לכל אפשרות.</p>
@@ -629,9 +715,10 @@
           <div class="stat"><b>${miss}</b><span>טעויות לתרגול</span></div>
         </div>
         <div class="row">
-          <button class="btn" id="goall" ${QS.length?"":"disabled"}>⚔️ כל הנושאים</button>
+          <button class="btn" id="quick" ${QS.length?"":"disabled"}>⚡ סבב מהיר · ${Math.min(10, QS.length)} שאלות</button>
+          <button class="btn alt" id="gonew" ${fresh?"":"disabled"}>🆕 שאלות שעוד לא ענית (${fresh})</button>
           <button class="btn alt" id="gom" ${miss?"":"disabled"}>🔁 תרגל טעויות (${miss})</button>
-          <button class="btn alt" id="exams">🎓 החלף מבחן</button>
+          <button class="btn alt" id="goall" ${QS.length?"":"disabled"}>⚔️ כל הנושאים (${QS.length})</button>
         </div>
         <label class="toggle"><input type="checkbox" id="lt" ${save.lessons!==false?"checked":""}> הצג קטע לימוד לפני כל נושא</label>
       </div>
@@ -651,32 +738,152 @@
             </div></div>`;
         }).join("")}
       </div>`;
-    $("#goall").onclick = () => start(QS);
-    $("#exams").onclick = () => { location.hash = ""; };
-    $("#gom").onclick = () => start(QS.filter(q=>missedIds().includes(q.id)));
+    $("#goall").onclick = () => start(QS, "כל הנושאים");
+    $("#quick").onclick = () => start(shuffle(QS).slice(0, 10), "סבב מהיר");
+    $("#gonew").onclick = () => start(QS.filter(q => !save.stats[q.id]), "שאלות חדשות");
+    $("#gom").onclick = () => start(QS.filter(q=>missedIds().includes(q.id)), "תרגול טעויות");
     $("#lt").onchange = e => { save.lessons = e.target.checked; persist(); };
-    document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => start(topicQs(TOPICS[+b.dataset.go])));
-    document.querySelectorAll("[data-read]").forEach(b => b.onclick = () => readTopic(TOPICS[+b.dataset.read]));
-  }
-
-  function readTopic(t){
-    run = null; hud();
-    const ids = [...new Set(topicQs(t).map(q=>q.lesson).filter(id=>LES[id]))];
-    $("#screen").innerHTML = ids.map(lessonHTML).join("") + `
-      <div class="row"><button class="btn" id="goq">⚔️ לשאלות בנושא</button>
-      <button class="btn alt" id="back">🏠 חזרה</button></div>`;
-    $("#goq").onclick = () => start(topicQs(t));
-    $("#back").onclick = home;
+    document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const t = TOPICS[+b.dataset.go]; start(topicQs(t), t); });
+    document.querySelectorAll("[data-read]").forEach(b => b.onclick = () => go("study/" + b.dataset.read));
     top();
   }
 
-  /* ---------- run ---------- */
-  function start(pool){
-    if(!pool.length) return;
-    run = {pool, qs:orderByTopic(pool), i:0, hearts:3, streak:0, best:0, correct:0, xpGain:0,
-           missed:[], answered:false, cur:null, shown:new Set(), inLesson:false};
-    step();
+  /* ---------- lessons: helpers ---------- */
+  const lessonQs = id => QS.filter(q => q.lesson === id);
+  const firstLine = s => { const l = String(s).split("\n")[0]; return l.length > 160 ? l.slice(0, 157) + "…" : l; };
+  // כל קטעי הלימוד לפי סדר הנושאים, כל קטע פעם אחת (בנושא של השאלה הראשונה שמשתמשת בו)
+  function lessonOrder(){
+    if(lessonCache) return lessonCache;
+    const seen = new Set(), out = [];
+    TOPICS.forEach(t => topicQs(t).forEach(q => {
+      if(LES[q.lesson] && !seen.has(q.lesson)){ seen.add(q.lesson); out.push({id:q.lesson, topic:t}); }
+    }));
+    return lessonCache = out;
   }
+  function lessonText(id){ // טקסט לחיפוש: כותרת, פתיח, נקודות, מונחים ומלכודות, בשתי הגרסאות
+    return [LES[id], LEZ[id]].filter(Boolean).map(l => [l.title, l.intro, l.analogy, l.remember,
+      ...(l.points||[]).map(p => typeof p === "string" ? p : (p.h + " " + p.t)),
+      ...(l.glossary||[]).map(g => g.en + " " + g.he), ...(l.terms||[]), ...(l.traps||[])].join(" ")).join(" ").toLowerCase();
+  }
+
+  function readTopic(ti){
+    const t = TOPICS[ti];
+    run = null; navCur = ""; hud();
+    const ids = [...new Set(topicQs(t).map(q=>q.lesson).filter(id=>LES[id]))];
+    $("#screen").innerHTML = `
+      <div class="crumbs"><button class="linkbtn" id="crumbhome">🏠 נושאים</button> › <span dir="ltr">${esc(t)}</span></div>
+      <h1 dir="ltr" style="text-align:left">${topicEmoji(t)} ${esc(t)}</h1>
+      <div class="card toc" style="margin-top:8px">
+        <b>📑 ${ids.length} קטעי לימוד בנושא הזה</b>
+        <ol>${ids.map((id,k)=>`<li><button class="linkbtn" data-jump="${k}">${LES[id].emoji||"📚"} ${esc(lessonView(id).title)}</button></li>`).join("")}</ol>
+        <div class="row"><button class="btn sm" id="goq">⚔️ לשאלות בנושא (${topicQs(t).length})</button></div>
+      </div>
+      ${ids.map(id => { const n = lessonQs(id).length; return lessonHTML(id) +
+        (n ? `<div class="row" style="margin-top:10px"><button class="btn sm alt" data-practice="${esc(id)}">⚔️ ${n} שאלות על הקטע הזה</button></div>` : ""); }).join("")}
+      <div class="row"><button class="btn" id="goq2">⚔️ לשאלות בנושא</button>
+      <button class="btn alt" id="back">🏠 חזרה לנושאים</button></div>`;
+    $("#goq").onclick = $("#goq2").onclick = () => start(topicQs(t), t);
+    $("#back").onclick = $("#crumbhome").onclick = () => go("");
+    const wraps = document.querySelectorAll(".lwrap");
+    document.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => wraps[+b.dataset.jump].scrollIntoView({behavior:"smooth", block:"start"}));
+    document.querySelectorAll("[data-practice]").forEach(b => b.onclick = () => start(lessonQs(b.dataset.practice), lessonView(b.dataset.practice).title));
+    top();
+  }
+
+  /* ---------- all lessons ---------- */
+  function library(){
+    run = null; navCur = "lessons"; hud();
+    const order = lessonOrder();
+    $("#screen").innerHTML = `
+      <h1>📚 כל קטעי הלימוד</h1>
+      <p class="sub">${order.length} קטעים, מסודרים לפי נושא. אפשר לחפש מילה בעברית או מונח באנגלית.</p>
+      <input class="field" id="lq" type="search" placeholder="🔍 חיפוש, למשל: prompt caching, hooks, eval" value="${esc(libQuery)}" aria-label="חיפוש קטע לימוד">
+      <div id="llist"></div>`;
+    const draw = () => {
+      libQuery = $("#lq").value;
+      const qv = libQuery.trim().toLowerCase();
+      const rows = order.filter(o => !qv || lessonText(o.id).includes(qv));
+      $("#llist").innerHTML = rows.length ? TOPICS.map(t => {
+        const r = rows.filter(o => o.topic === t);
+        return r.length ? `<h3 class="grp">${esc(t)}</h3><div class="list">${r.map(o => { const qs = lessonQs(o.id);
+          return `<button class="li" data-open="${esc(o.id)}"><span class="le">${LES[o.id].emoji||"📚"}</span>
+            <span class="lt">${esc(lessonView(o.id).title)}<span class="lm">${qs.length} שאלות · ${qs.filter(isRight).length} נענו נכון</span></span></button>`; }).join("")}</div>` : "";
+      }).join("") : `<p class="sub" style="margin-top:14px">לא נמצא קטע שמתאים לחיפוש.</p>`;
+      document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => go("lesson/" + b.dataset.open));
+    };
+    $("#lq").oninput = draw; draw();
+    top();
+  }
+
+  function lessonPage(id){
+    run = null; navCur = "lessons"; hud();
+    const order = lessonOrder(), k = order.findIndex(o => o.id === id);
+    const prev = order[k-1], nxt = order[k+1], qs = lessonQs(id);
+    $("#screen").innerHTML = `
+      <div class="crumbs"><button class="linkbtn" id="tolib">📚 כל קטעי הלימוד</button>${k >= 0 ? ` › <span dir="ltr">${esc(order[k].topic)}</span> · קטע ${k+1} מתוך ${order.length}` : ""}</div>
+      ${lessonHTML(id)}
+      ${qs.length ? `<div class="row"><button class="btn" id="prac">⚔️ תרגול: ${qs.length} שאלות על הקטע הזה</button></div>` : ""}
+      <div class="row pager">
+        ${prev ? `<button class="btn alt sm" id="prevl">↩ הקטע הקודם<small>${esc(lessonView(prev.id).title)}</small></button>` : ""}
+        ${nxt ? `<button class="btn alt sm" id="nextl">הקטע הבא ➜<small>${esc(lessonView(nxt.id).title)}</small></button>` : ""}
+      </div>`;
+    $("#tolib").onclick = () => go("lessons");
+    if(qs.length) $("#prac").onclick = () => start(qs, lessonView(id).title);
+    if(prev) $("#prevl").onclick = () => go("lesson/" + prev.id);
+    if(nxt) $("#nextl").onclick = () => go("lesson/" + nxt.id);
+    top();
+  }
+
+  /* ---------- question bank ---------- */
+  function bank(){
+    run = null; navCur = "bank"; hud();
+    const F = [["all","הכל"], ["miss","❌ טעויות"], ["new","⚪ עוד לא נענו"], ["right","✅ נענו נכון"]];
+    const status = q => !save.stats[q.id] ? "new" : save.stats[q.id].last === true ? "right" : save.stats[q.id].last === false ? "miss" : "new";
+    const icon = {right:"✅", miss:"❌", new:"⚪"};
+    $("#screen").innerHTML = `
+      <h1>📋 בנק השאלות</h1>
+      <p class="sub">כל ${QS.length} השאלות. לוחצים על שאלה כדי לענות עליה, או פותחים סבב עם כל מה שמסונן.</p>
+      <div class="filters" id="bf"></div>
+      <select class="field" id="bt" style="margin:12px 0 0" aria-label="נושא">
+        <option value="">כל הנושאים</option>${TOPICS.map(t => `<option value="${esc(t)}" ${bankState.t === t ? "selected" : ""}>${esc(t)}</option>`).join("")}
+      </select>
+      <input class="field" id="bq" type="search" style="margin:10px 0 0" placeholder="🔍 חיפוש בטקסט השאלה או מספר שאלה (c42)" value="${esc(bankState.q)}" aria-label="חיפוש שאלה">
+      <div class="row"><button class="btn" id="bgo">⚔️ סבב עם השאלות המסוננות (<span id="bn">0</span>)</button></div>
+      <div class="list" id="blist" style="margin-top:14px"></div>`;
+    let rows = [];
+    const draw = () => {
+      bankState.t = $("#bt").value; bankState.q = $("#bq").value;
+      const qv = bankState.q.trim().toLowerCase();
+      const base = QS.filter(q => (!bankState.t || q.topic === bankState.t) &&
+        (!qv || q.id.toLowerCase() === qv || q.q.toLowerCase().includes(qv) || q.options.some(o => o.t.toLowerCase().includes(qv))));
+      const count = f => f === "all" ? base.length : base.filter(q => status(q) === f).length;
+      $("#bf").innerHTML = F.map(([f, l]) => `<button type="button" class="pill ${bankState.f === f ? "on" : ""}" data-f="${f}">${l} <small>(${count(f)})</small></button>`).join("");
+      document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { bankState.f = b.dataset.f; draw(); });
+      rows = bankState.f === "all" ? base : base.filter(q => status(q) === bankState.f);
+      $("#bn").textContent = rows.length; $("#bgo").disabled = !rows.length;
+      $("#blist").innerHTML = rows.length ? rows.map(q => `<button class="li" data-q="${esc(q.id)}"><span class="le">${icon[status(q)]}</span>
+        <span class="lt"><span class="en">${esc(firstLine(q.q))}</span><span class="lm">${esc(q.id)} · <span dir="ltr">${esc(q.topic)}</span>${LES[q.lesson] ? " · " + esc(lessonView(q.lesson).title) : ""}</span></span></button>`).join("")
+        : `<p class="sub">אין שאלות שמתאימות לסינון.</p>`;
+      document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const q = QS.find(x => x.id === b.dataset.q); start([q], "שאלה " + q.id); });
+    };
+    $("#bt").onchange = draw; $("#bq").oninput = draw;
+    $("#bgo").onclick = () => start(rows, "בנק שאלות");
+    draw(); top();
+  }
+
+  /* ---------- run ---------- */
+  function start(pool, label){
+    if(!pool.length) return;
+    run = {pool, label: label || "", qs:orderByTopic(pool), i:0, hearts:3, streak:0, best:0, correct:0, xpGain:0,
+           missed:[], answered:false, cur:null, shown:new Set(), inLesson:false, done:false};
+    lastRun = null;
+    if(!/\/play$/.test(decodeURIComponent(location.hash))) playPushed = true;
+    go("play");
+  }
+  // שורה מעל הסבב: יציאה ושם הסבב
+  const runBar = () => `<div class="barline"><button class="btn sm alt" id="quit">✖ יציאה מהסבב</button>
+    <span class="lbl2">${esc(run.label)}</span></div>`;
+  const bindQuit = () => { const b = $("#quit"); if(b) b.onclick = () => leaveRun(true); };
 
   function step(){
     const q = run.qs[run.i];
@@ -685,13 +892,14 @@
   }
 
   function showLesson(id){
-    run.shown.add(id); run.inLesson = true; hud();
-    $("#screen").innerHTML = `
+    run.shown.add(id); run.inLesson = true; navCur = "play"; hud();
+    $("#screen").innerHTML = `${runBar()}
       <div class="step">📚 שלב לימוד · לפני שאלה ${run.i+1} מתוך ${run.qs.length}</div>
       ${lessonHTML(id)}
       <div class="row"><button class="btn" id="toq">הבנתי, לשאלה ➜</button></div>
-      <div class="kbd">Enter להמשך</div>`;
+      <div class="kbd">Enter להמשך · Esc ליציאה</div>`;
     $("#toq").onclick = () => { question(); };
+    bindQuit();
     top();
   }
 
@@ -700,10 +908,10 @@
     run.inLesson = false;
     run.cur = shuffle(q.options.map((o,idx)=>Object.assign({idx}, o))); run.answered = false;
     const need = run.cur.filter(o=>o.ok).length; run.multi = need>1; run.sel = new Set();
-    hud();
+    navCur = "play"; hud();
     const total = run.qs.length;
     const hpPct = (1 - run.correct/total)*100;
-    $("#screen").innerHTML = `
+    $("#screen").innerHTML = `${runBar()}
       <div class="arena">
         <div class="boss" id="boss">🐲</div>
         <div class="hpwrap">
@@ -724,10 +932,11 @@
             </button>`).join("")}
         </div>
         <div id="after">${run.multi?`<div class="row"><button class="btn" id="check" disabled>בדוק תשובה ✔</button></div>`:""}</div>
-        <div class="kbd">מקשים: A–E לבחירה · Enter לבדיקה/להמשך</div>
+        <div class="kbd">מקשים: A–E לבחירה · Enter לבדיקה/להמשך · Esc ליציאה</div>
       </div>`;
     document.querySelectorAll(".opt").forEach(b => b.onclick = () => pick(+b.dataset.i));
     if(run.multi) $("#check").onclick = () => answer([...run.sel]);
+    bindQuit();
     top();
   }
 
@@ -782,12 +991,12 @@
     run.i++; step();
   }
 
-  function end(){
+  function end(again){ // again: מציגים שוב את הסיכום (חזרה אליו), בלי קונפטי וצליל
     const won = run.hearts>0;
     const answered = run.i+1;
     const acc = Math.round(run.correct/answered*100);
-    hud();
-    if(won){ confetti(); beep([523,659,784,1047],.14); } else beep([260,220,180],.2);
+    run.done = true; lastRun = run; navCur = "play"; hud();
+    if(!again){ if(won){ confetti(); beep([523,659,784,1047],.14); } else beep([260,220,180],.2); }
     $("#screen").innerHTML = `
       <div class="arena">
         <div class="boss ${won?"die":""}" id="boss">${won?"🐲":"💀"}</div>
@@ -801,24 +1010,36 @@
           <div class="stat"><b>+${run.xpGain}</b><span>XP שנצברו</span></div>
           <div class="stat"><b>🔥 ${run.best}</b><span>רצף שיא</span></div>
         </div>
-        ${run.missed.length ? `<h3 style="margin:18px 0 0">שאלות לחזרה</h3>`+run.missed.map(q=>{
+        ${run.missed.length ? `<h3 style="margin:18px 0 0">שאלות לחזרה (לוחצים כדי לפתוח)</h3>`+run.missed.map((q,k)=>{
           const c=q.options.filter(o=>o.ok).map(o=>o.t).join(" | ");
-          return `<div class="miss">${esc(q.q.split("\n")[0].slice(0,130))}…<small>✅ ${esc(c)}</small></div>`;
+          return `<details class="miss"><summary>${esc(firstLine(q.q))}</summary>
+            <small>✅ ${esc(c)}</small>
+            <div class="mbody">💡 ${esc(tipText(q))}
+              <div class="row" style="margin-top:8px">
+                <button class="btn sm" data-retry="${k}">⚔️ לענות שוב</button>
+                ${LES[q.lesson] ? `<button class="btn sm alt" data-lesson-of="${k}">📖 לקטע הלימוד</button>` : ""}
+              </div></div></details>`;
         }).join("") : `<p>אין טעויות בסבב הזה 👏</p>`}
         <div class="row">
-          <button class="btn" id="again">⚔️ סבב חדש</button>
-          <button class="btn alt" id="home">🏠 מסך ראשי</button>
+          ${run.missed.length ? `<button class="btn" id="retrymiss">🔁 תרגול הטעויות מהסבב (${run.missed.length})</button>` : ""}
+          <button class="btn ${run.missed.length ? "alt" : ""}" id="again">⚔️ סבב חדש</button>
+          <button class="btn alt" id="home">🏠 לנושאים</button>
         </div>
       </div>`;
-    const pool = run.pool;
-    $("#again").onclick = () => start(pool);
-    $("#home").onclick = home;
+    const pool = run.pool, label = run.label, missed = run.missed;
+    $("#again").onclick = () => start(pool, label);
+    $("#home").onclick = () => leaveRun(false);
+    if($("#retrymiss")) $("#retrymiss").onclick = () => start(missed, "טעויות מהסבב");
+    document.querySelectorAll("[data-retry]").forEach(b => b.onclick = () => { const q = missed[+b.dataset.retry]; start([q], "שאלה " + q.id); });
+    document.querySelectorAll("[data-lesson-of]").forEach(b => b.onclick = () => go("lesson/" + missed[+b.dataset.lessonOf].lesson));
     top();
   }
 
   /* ---------- keyboard ---------- */
   document.addEventListener("keydown", e => {
     if(!run) return;
+    if(e.key === "Escape"){ if(!run.done) leaveRun(true); return; }
+    if(run.done) return;
     if(run.inLesson){
       if(e.key==="Enter"){ const b=$("#toq"); if(b){ e.preventDefault(); b.click(); } }
       return;
@@ -836,6 +1057,9 @@
   });
 
   window.addEventListener("hashchange", () => { if((!LOCK || key) && (!fb || user)) route(); });
+  const toTop = $("#totop");
+  window.addEventListener("scroll", () => toTop.classList.toggle("on", window.scrollY > 700), {passive:true});
+  toTop.onclick = top;
   window.addEventListener("online", () => scheduleSync());
   (async function boot(){
     if(LOCK){
