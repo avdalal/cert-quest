@@ -731,7 +731,7 @@
       <div class="tip"><b>💡 לזכור:</b> <span id="tiptxt">${esc(tipText(q))}</span>
         ${q.refs?`<div class="refs">${q.refs.map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener">🔗 ${esc(r.t)}</a>`).join("")}</div>`:""}
       </div>
-      ${q.official?`<details class="official" open><summary>📘 Official explanation (English)</summary><div class="otext">${esc(q.official)}</div></details>`:""}
+      ${q.official?`<details class="official" open><summary>${q.origin==="course"?"📘 Explanation in English (based on the Anthropic course)":"📘 Official explanation (English)"}</summary><div class="otext">${esc(q.official)}</div></details>`:""}
       <div class="row"><button class="btn" id="next">${last?"לסיכום 🏁":"השאלה הבאה ➜"}</button></div>`;
     $("#next").onclick = next;
     $("#next").scrollIntoView({behavior:"smooth",block:"nearest"});
