@@ -2,11 +2,11 @@
 // count = מספר השאלות במבחן. tools/check.js בודק שהוא תואם לקובץ השאלות.
 window.EXAMS = [
   { id: "associate-foundations",  emoji: "🌱", name: "Claude Certified Associate", level: "Foundations",  count: 0 },
-  { id: "developer-foundations",  emoji: "🛠️", name: "Claude Certified Developer", level: "Foundations",  code: "CCDV-F", count: 47 },
+  { id: "developer-foundations",  emoji: "🛠️", name: "Claude Certified Developer", level: "Foundations",  code: "CCDV-F", count: 64 },
   { id: "developer-professional", emoji: "⚙️", name: "Claude Certified Developer", level: "Professional", count: 0 },
   { id: "architect-foundations",  emoji: "🏛️", name: "Claude Certified Architect", level: "Foundations",  count: 0 },
   { id: "architect-professional", emoji: "🏗️", name: "Claude Certified Architect", level: "Professional", count: 0 }
 ];
 
 // האתר הציבורי: התוכן מוצפן בסיסמה
-window.SITE_LOCK = {"salt":"C1CaUJ1ww4QMOdKhtEJpQg==","iter":600000,"check":{"iv":"a9mO2P2tYOTm4feu","ct":"TJGWGQeMX45JXuk9VJTuaWQH"}};
+window.SITE_LOCK = {"salt":"C1CaUJ1ww4QMOdKhtEJpQg==","iter":600000,"check":{"iv":"taEqza2eLc9zx9qE","ct":"L36IgsDvhcYdP+Jp3t56f/B/"}};
