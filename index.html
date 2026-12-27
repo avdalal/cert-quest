@@ -6,8 +6,10 @@
 <title>Claude Cert Quest</title>
 <meta name="claude:search" content="A Hebrew study game for Claude certification exams. Pick an exam and a topic, read a short lesson, then answer practice questions in a boss-fight quiz with hearts, XP and an explanation for every option. Dark purple game look, with a simple-Hebrew mode and English exam terms.">
 <style>.tn small{color:var(--muted);font-weight:400}
-  #pw{width:100%;padding:12px 14px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text)}
-  #pw:focus{outline:2px solid var(--accent);outline-offset:2px}</style>
+  .field{width:100%;padding:12px 14px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);margin-bottom:12px}
+  .field:focus{outline:2px solid var(--accent);outline-offset:2px}
+  .lbl{display:block;margin:0 0 6px;color:var(--muted);font-size:14px}
+  .acct{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}</style>
 <style>
   :root{
     --bg1:#0f1226; --bg2:#1b1040; --card:#1c2040; --card2:#252a52;
@@ -142,6 +144,7 @@
 </div>
 
 <script src="exams.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s);
@@ -165,7 +168,7 @@
   let save = Object.assign({}, DEF, lsGet(PREFS)||{});
   const persist = () => {
     lsSet(PREFS, {sound: save.sound, lessons: save.lessons, simple: save.simple});
-    if(exam) lsSet(examKey(exam.id), {xp: save.xp, stats: save.stats});
+    if(exam){ lsSet(progKey(exam.id), {xp: save.xp, stats: save.stats}); scheduleSync(); }
   };
   let run = null, loadSeq = 0;
 
@@ -192,14 +195,181 @@
       return (await keyWorks(k)) ? k : null; // סיסמה שהוחלפה = מבקשים שוב
     }catch(e){ return null; }
   }
+
+  /* ---------- accounts + synced progress (Firebase) ---------- */
+  // כשיש firebase-config.js נכנסים עם מייל וסיסמה. משתמשים נוצרים רק בקונסול של Firebase (הרשמה עצמית כבויה),
+  // וכללי firestore.rules מתירים רק מיילים מהרשימה. ההתקדמות נשמרת ב-users/{uid}/exams/{examId}.
+  // מקומית (127.0.0.1) Firebase כבוי, אלא אם מוסיפים ?emu לכתובת: אז המשחק מתחבר לאמולטורים המקומיים לבדיקות.
+  const FB_V = "13.4.0";
+  const IS_LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  const EMU = IS_LOCAL && new URLSearchParams(location.search).has("emu");
+  const USE_FB = !!window.FIREBASE_CONFIG && (!IS_LOCAL || EMU);
+  let fb = null, user = null, syncStatus = "ok";
+  const progKey = id => user ? `claude-cert-quest:${user.uid}:${id}` : examKey(id);
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
+
+  async function loadFirebase(){
+    const base = `https://www.gstatic.com/firebasejs/${FB_V}/`;
+    const [appM, A, F] = await Promise.all(["app","auth","firestore"].map(m => import(base + `firebase-${m}.js`)));
+    const cfg = EMU ? Object.assign({}, window.FIREBASE_CONFIG, {apiKey:"demo-key", projectId:"demo-cert-quest", authDomain:"demo-cert-quest.firebaseapp.com"})
+                    : window.FIREBASE_CONFIG;
+    const app = appM.initializeApp(cfg);
+    const auth = A.getAuth(app), db = F.getFirestore(app);
+    if(EMU){ A.connectAuthEmulator(auth, "http://127.0.0.1:9099", {disableWarnings:true}); F.connectFirestoreEmulator(db, "127.0.0.1", 8080); }
+    fb = {auth, db, A, F};
+  }
+  const firstAuthState = () => new Promise(res => { const off = fb.A.onAuthStateChanged(fb.auth, u => { off(); res(u); }); });
+
+  // מיזוג התקדמות משני מקומות: לכל שאלה נשמר מה שנענה יותר פעמים, ו-XP הגבוה מבין השניים
+  function mergeSaves(a, b){
+    a = a || {}; b = b || {};
+    const stats = Object.assign({}, b.stats || {});
+    for(const [id, s] of Object.entries(a.stats || {})){
+      const t = stats[id];
+      if(s && (!t || (s.seen||0) >= (t.seen||0))) stats[id] = s;
+    }
+    return {xp: Math.max(a.xp||0, b.xp||0), stats};
+  }
+  function sameSave(a, b){
+    if(!a || !b || (a.xp||0) !== (b.xp||0)) return false;
+    const sa = a.stats||{}, sb = b.stats||{}, ka = Object.keys(sa);
+    return ka.length === Object.keys(sb).length &&
+      ka.every(id => sb[id] && sa[id].seen === sb[id].seen && sa[id].right === sb[id].right && sa[id].last === sb[id].last);
+  }
+
+  let syncTimer = null, syncing = null, syncAgain = false;
+  function scheduleSync(){
+    if(!fb || !user || !exam) return;
+    clearTimeout(syncTimer); syncTimer = setTimeout(() => { syncTimer = null; syncNow(); }, 800);
+  }
+  // קורא את ההתקדמות מהענן, ממזג עם המקומית, ושומר בשני המקומות. כתיבה אחת בכל פעם.
+  function syncNow(){
+    if(!fb || !user || !exam) return Promise.resolve();
+    if(syncing){ syncAgain = true; return syncing; }
+    clearTimeout(syncTimer); syncTimer = null;
+    const ex = exam, uid = user.uid, mine = {xp: save.xp, stats: save.stats};
+    const ref = fb.F.doc(fb.db, "users", uid, "exams", ex.id);
+    syncing = (async () => {
+      try{
+        const merged = await fb.F.runTransaction(fb.db, async tx => {
+          const snap = await tx.get(ref);
+          const remote = snap.exists() ? snap.data() : null;
+          const m = mergeSaves(mine, remote);
+          if(!sameSave(m, remote)) tx.set(ref, {xp: m.xp, stats: m.stats, updated: fb.F.serverTimestamp()});
+          return m;
+        });
+        if(exam === ex && user && user.uid === uid){
+          const now = mergeSaves({xp: save.xp, stats: save.stats}, merged); // תשובות שנוספו בזמן הסנכרון נשארות
+          const changed = !sameSave(now, {xp: save.xp, stats: save.stats});
+          save.xp = now.xp; save.stats = now.stats;
+          lsSet(progKey(ex.id), now);
+          if(!sameSave(now, merged)) syncAgain = true;
+          if(changed && $("#goall")) home(); // מסך הבית מציג מספרים: מרעננים אם הגיע מידע ממכשיר אחר
+        }
+        syncStatus = "ok";
+      }catch(e){ syncStatus = "err"; console.warn("sync failed", e); }
+      syncing = null;
+      if(exam) hud();
+      if(syncAgain){ syncAgain = false; syncNow(); }
+    })();
+    return syncing;
+  }
+  function flushSync(){ if(syncTimer){ clearTimeout(syncTimer); syncTimer = null; return syncNow(); } return syncing || Promise.resolve(); }
+
+  async function keyFromCloud(){
+    try{
+      const snap = await fb.F.getDoc(fb.F.doc(fb.db, "config", "sitekey"));
+      const raw = snap.exists() ? snap.data().k : null;
+      if(!raw) return null;
+      const k = await crypto.subtle.importKey("raw", b64(raw), "AES-GCM", true, ["decrypt"]);
+      if(!(await keyWorks(k))) return null;
+      lsSet(KEYK, raw);
+      return k;
+    }catch(e){ console.warn("site key not available", e); return null; }
+  }
+  async function ensureCloudKey(){ // המכשיר כבר פתוח: שומרים את המפתח בחשבון, כדי שמכשירים אחרים לא יצטרכו סיסמת אתר
+    try{
+      const raw = lsGet(KEYK); if(!raw) return;
+      const ref = fb.F.doc(fb.db, "config", "sitekey"), snap = await fb.F.getDoc(ref);
+      if(!snap.exists() || snap.data().k !== raw) await fb.F.setDoc(ref, {k: raw});
+    }catch(e){ console.warn("could not save site key", e); }
+  }
+  async function pullAll(){ // אחרי כניסה: מושכים את ההתקדמות בכל המבחנים, כדי שמסך הבחירה יציג אותה גם במכשיר חדש
+    try{
+      const docs = await fb.F.getDocs(fb.F.collection(fb.db, "users", user.uid, "exams"));
+      docs.forEach(d => lsSet(progKey(d.id), mergeSaves(lsGet(progKey(d.id)), d.data())));
+      if(!exam && !run && $("[data-exam]")) picker();
+    }catch(e){ console.warn("could not load progress", e); }
+  }
+  async function afterSignIn(){
+    pullAll();
+    if(LOCK && !key){
+      $("#screen").innerHTML = `<p class="sub">פותח את התוכן…</p>`;
+      key = await keyFromCloud();
+      if(!key) return lockScreen("פעם ראשונה: מקלידים את סיסמת האתר פעם אחת, והיא תישמר בחשבון.");
+    } else if(LOCK) ensureCloudKey();
+    route();
+  }
+  function authError(err){
+    const c = (err && err.code) || "";
+    if(/invalid-email/.test(c)) return "כתובת המייל לא תקינה.";
+    if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return "מייל או סיסמה שגויים.";
+    if(/too-many-requests/.test(c)) return "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.";
+    if(/network-request-failed/.test(c)) return "אין חיבור לאינטרנט.";
+    if(/user-disabled/.test(c)) return "החשבון הזה הושבת.";
+    return "הפעולה נכשלה (" + c + ").";
+  }
+  function signInScreen(msg){
+    run = null; exam = null; hud();
+    $("#screen").innerHTML = `
+      <h1>👤 Claude Cert Quest</h1>
+      <p class="sub">נכנסים עם המייל והסיסמה של החשבון. ההתקדמות נשמרת בחשבון ועוברת בין הטלפון למחשב.</p>
+      <form class="card" id="signf">
+        <label for="em" class="lbl">מייל</label>
+        <input id="em" class="field" type="email" autocomplete="username" inputmode="email" dir="ltr">
+        <label for="pw" class="lbl">סיסמה</label>
+        <input id="pw" class="field" type="password" autocomplete="current-password" dir="ltr">
+        <div class="row">
+          <button class="btn" id="signin">🔑 כניסה</button>
+          <button class="btn alt" type="button" id="forgot">שכחתי סיסמה</button>
+        </div>
+        <p class="sub" id="signmsg" role="status">${msg?esc(msg):""}</p>
+      </form>`;
+    const say = t => { $("#signmsg").textContent = t; };
+    $("#signf").onsubmit = async e => {
+      e.preventDefault();
+      const em = $("#em").value.trim(), pw = $("#pw").value;
+      if(!em || !pw) return say("צריך מייל וסיסמה.");
+      $("#signin").disabled = true; say("מתחבר…");
+      try{
+        user = (await fb.A.signInWithEmailAndPassword(fb.auth, em, pw)).user;
+        afterSignIn();
+      }catch(err){ $("#signin").disabled = false; say(authError(err)); }
+    };
+    $("#forgot").onclick = async () => {
+      const em = $("#em").value.trim();
+      if(!em) return say("כתבו קודם את המייל, ואז לחצו שוב על 'שכחתי סיסמה'.");
+      try{ await fb.A.sendPasswordResetEmail(fb.auth, em); say("אם המייל רשום, נשלח אליו עכשיו קישור לבחירת סיסמה חדשה."); }
+      catch(err){ say(authError(err)); }
+    };
+    $("#em").focus();
+  }
+  async function signOut(){
+    await flushSync().catch(()=>{});
+    user = null; key = null;
+    try{ localStorage.removeItem(KEYK); }catch(e){}
+    try{ await fb.A.signOut(fb.auth); }catch(e){}
+    signInScreen("יצאת מהחשבון.");
+  }
+
   function lockScreen(msg){
     run = null; exam = null; hud();
     $("#screen").innerHTML = `
       <h1>🔒 Claude Cert Quest</h1>
       <p class="sub">התוכן נעול בסיסמה. מקלידים אותה פעם אחת, והמכשיר זוכר אותה.</p>
       <form class="card" id="lockf">
-        <label for="pw" class="sub" style="display:block;margin:0 0 8px">סיסמה</label>
-        <input id="pw" type="password" autocomplete="current-password" dir="ltr">
+        <label for="pw" class="lbl">סיסמת האתר</label>
+        <input id="pw" class="field" type="password" autocomplete="current-password" dir="ltr">
         <div class="row"><button class="btn" id="unlock">🔓 פתח</button></div>
         <p class="sub" id="lockmsg" role="status">${msg?esc(msg):""}</p>
       </form>`;
@@ -213,6 +383,7 @@
       key = k;
       const raw = new Uint8Array(await crypto.subtle.exportKey("raw", k));
       lsSet(KEYK, btoa(String.fromCharCode(...raw)));
+      if(fb && user) ensureCloudKey();
       route();
     };
     $("#pw").focus();
@@ -238,6 +409,7 @@
   async function openExam(id){
     const ex = EXAMS.find(e => e.id === id);
     if(!ex) return picker();
+    flushSync(); // תשובות אחרונות מהמבחן הקודם (הסנכרון לוקח את הנתונים עכשיו, לפני ההחלפה)
     const my = ++loadSeq; run = null;
     $("#screen").innerHTML = `<p class="sub">טוען את ${esc(ex.name)} ${esc(ex.level)}…</p>`;
     Object.assign(window, {QUESTIONS:[], LESSONS:{}, EASY:{}, LESSONS_EASY:{}});
@@ -251,8 +423,13 @@
     exam = ex;
     QS = window.QUESTIONS||[]; LES = window.LESSONS||{}; EZ = window.EASY||{}; LEZ = window.LESSONS_EASY||{};
     TOPICS = [...new Set(QS.map(q=>q.topic))];
-    save = Object.assign({}, DEF, lsGet(PREFS)||{}, lsGet(examKey(ex.id))||{});
+    // התקדמות שנשמרה במכשיר לפני שהיה חשבון עוברת לחשבון הראשון שמתחבר בו
+    const anon = user ? lsGet(examKey(ex.id)) : null;
+    const mine = mergeSaves(lsGet(progKey(ex.id)), anon);
+    save = Object.assign({}, DEF, lsGet(PREFS)||{}, mine);
+    if(anon){ lsSet(progKey(ex.id), mine); try{ localStorage.removeItem(examKey(ex.id)); }catch(e){} }
     home();
+    syncNow();
   }
   function route(){
     const id = decodeURIComponent(location.hash.slice(1));
@@ -362,7 +539,9 @@
        <div class="xpbar"><i style="width:${xpInLevel()}%"></i></div>
        <span>${save.xp} XP</span>
        <span class="streak">🔥 ${run?run.streak:0}</span>
-       <span class="hearts" id="hearts">${hearts}</span>` : `<span class="lvl">${LOCK && !key ? "🔒 נעול" : "🎓 בחירת מבחן"}</span><div class="xpbar" style="visibility:hidden"></div>`) +
+       <span class="hearts" id="hearts">${hearts}</span>
+       ${user ? `<span title="${syncStatus==="err" ? "הסנכרון נכשל, ננסה שוב בתשובה הבאה" : "ההתקדמות מסונכרנת בחשבון"}">${syncStatus==="err" ? "⚠️" : "☁️"}</span>` : ""}`
+       : `<span class="lvl">${fb && !user ? "👤 כניסה" : LOCK && !key ? "🔒 נעול" : "🎓 בחירת מבחן"}</span><div class="xpbar" style="visibility:hidden"></div>`) +
       `<button class="simp ${save.simple?"on":""}" id="simp" title="הסברים בעברית פשוטה">🧒 עברית פשוטה: ${save.simple?"דלוק":"כבוי"}</button>
        <button class="snd" id="snd" title="צליל">${save.sound?"🔊":"🔇"}</button>`;
     $("#snd").onclick = () => { save.sound=!save.sound; persist(); hud(); };
@@ -371,13 +550,13 @@
 
   /* ---------- exam picker ---------- */
   function picker(){
-    ++loadSeq; run = null; exam = null; hud();
+    flushSync(); ++loadSeq; run = null; exam = null; hud();
     $("#screen").innerHTML = `
       <h1>⚔️ Claude Cert Quest</h1>
       <p class="sub">בוחרים מבחן ואז נושא. לפני כל נושא יש קטע לימוד קצר, ואחרי כל תשובה מקבלים הסבר לכל אפשרות.</p>
       <div class="topics">
         ${EXAMS.map(e=>{
-          const st = lsGet(examKey(e.id)) || {};
+          const st = lsGet(progKey(e.id)) || {};
           const right = Object.values(st.stats||{}).filter(s=>s && s.last===true).length;
           return `<div class="tcard">
             <div class="te">${e.emoji||"🎓"}</div>
@@ -387,8 +566,11 @@
             <div class="row"><button class="btn sm" data-exam="${esc(e.id)}" ${e.count?"":"disabled"}>${e.count?"⚔️ פתח":"🔒 בקרוב"}</button></div>
           </div>`;
         }).join("")}
-      </div>`;
+      </div>
+      ${user ? `<div class="acct sub"><span>👤 ${esc(user.email||"")} · ההתקדמות נשמרת בחשבון</span>
+        <button class="btn sm alt" id="out">יציאה</button></div>` : ""}`;
     document.querySelectorAll("[data-exam]").forEach(b => b.onclick = () => { location.hash = b.dataset.exam; });
+    if($("#out")) $("#out").onclick = signOut;
     top();
   }
 
@@ -613,13 +795,23 @@
     }
   });
 
-  window.addEventListener("hashchange", () => { if(!LOCK || key) route(); });
+  window.addEventListener("hashchange", () => { if((!LOCK || key) && (!fb || user)) route(); });
+  window.addEventListener("online", () => scheduleSync());
   (async function boot(){
     if(LOCK){
       if(!window.crypto || !crypto.subtle) return lockScreen("הדפדפן לא תומך בפענוח (צריך חיבור https).");
       key = await restoreKey();
-      if(!key) return lockScreen();
     }
+    if(USE_FB){
+      $("#screen").innerHTML = `<p class="sub">מתחבר לחשבון…</p>`;
+      try{ await withTimeout(loadFirebase(), 20000); user = await withTimeout(firstAuthState(), 20000); }
+      catch(e){ console.warn("Firebase unavailable, progress stays on this device", e); fb = null; user = null; }
+      if(fb){
+        fb.A.onAuthStateChanged(fb.auth, u => { if(user && !u){ user = null; signInScreen("צריך להתחבר שוב."); } });
+        return user ? afterSignIn() : signInScreen();
+      }
+    }
+    if(LOCK && !key) return lockScreen();
     route();
   })();
 })();

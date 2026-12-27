@@ -9,4 +9,4 @@ window.EXAMS = [
 ];
 
 // האתר הציבורי: התוכן מוצפן בסיסמה
-window.SITE_LOCK = {"salt":"C1CaUJ1ww4QMOdKhtEJpQg==","iter":600000,"check":{"iv":"LlIW6fzCJGj6kS1Q","ct":"l52V/6UvaC65HsZeFp88J1ky"}};
+window.SITE_LOCK = {"salt":"C1CaUJ1ww4QMOdKhtEJpQg==","iter":600000,"check":{"iv":"7gk95qwVuz4Bgb8b","ct":"KdWmrtxO1shXNofFDSMbWtbz"}};
