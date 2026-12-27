@@ -24,15 +24,22 @@
   #app{max-width:780px;margin:0 auto;padding:18px 16px 60px}
   .hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
     background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
-  .hud .lvl{font-weight:800;color:var(--gold)}
+  .hud .lvl{font-weight:800;color:var(--gold);white-space:nowrap}
   .xpbar{flex:1;min-width:90px;height:10px;background:#0c0f24;border-radius:99px;overflow:hidden}
   .xpbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ff6bd5);transition:width .6s}
   .hearts{font-size:20px;letter-spacing:2px}
   .streak{font-weight:700}
-  .snd{background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer}
-  .simp{background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:99px;
-    padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+  .simp,.chipb{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:99px;
+    padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .simp{color:var(--muted)}
   .simp.on{background:var(--gold);color:#2a2000;border-color:var(--gold)}
+  .chipb:hover,.simp:hover{border-color:var(--accent)}
+  .chipb.warn{border-color:#ff9a5a;background:#3d2418;color:#ffd9c2}
+  .chipb.bad{border-color:var(--bad);background:#4a1c2a;color:#ffd0d6}
+  .brand{appearance:none;background:none;border:0;color:var(--text);font:inherit;font-weight:800;font-size:15px;cursor:pointer;padding:4px 2px;white-space:nowrap}
+  .lvlbox{display:flex;align-items:center;gap:8px;flex:1;min-width:150px;font-size:13px}
+  .lvlbox .xpn{color:var(--muted);white-space:nowrap}
+  .sp{flex:1}
   .analogy{background:#1f3a35;border:1px solid var(--good);border-radius:14px;padding:12px 16px;margin:8px 0 12px;line-height:1.7}
   h1{font-size:28px;margin:22px 0 6px}
   h2{font-size:21px;margin:0}
@@ -73,8 +80,17 @@
   code{direction:ltr;unicode-bidi:embed;background:#0c0f24;border-radius:6px;padding:1px 6px;font-size:.92em;color:#b9c3ff}
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
   .chip{direction:ltr;background:#0c0f24;border:1px solid var(--line);border-radius:99px;padding:4px 11px;font-size:12.5px;color:#cfd4ff}
-  .traps{background:#3b1a28;border:1px solid var(--bad);border-radius:14px;padding:12px 16px;margin:14px 0;line-height:1.6}
-  .traps ul{margin:6px 0 0;padding-inline-start:20px}
+  .traps{background:#2c1622;border:1px solid #a8465a;border-radius:14px;padding:12px 16px;margin:14px 0;line-height:1.6}
+  .traps>b{display:block}
+  .traps .tsub{display:block;color:#e8b9c3;font-size:13px;font-weight:400;margin-top:2px}
+  .trap{padding:10px 0;border-top:1px solid #ffffff1a}
+  .traps>b+.trap{border-top:0;margin-top:4px}
+  .trap .tw,.trap .tr{display:flex;gap:8px;align-items:baseline}
+  .trap .tr{margin-top:5px;color:#dcffe9}
+  .trap .tw{color:#ffd3da}
+  .trap .tg{flex:none;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;white-space:nowrap}
+  .trap .tw .tg{background:#ff5a6e2e;color:#ff9aa8}
+  .trap .tr .tg{background:#2ecc712e;color:#7dffb0}
   .lnote{color:var(--muted);font-size:13px;margin-top:12px;line-height:1.6}
   .gloss{background:#0c0f24;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:14px 0}
   .gl{display:grid;grid-template-columns:minmax(150px,1fr) 2fr;gap:12px;padding:7px 0;border-top:1px solid #ffffff14;font-size:14px;line-height:1.5}
@@ -168,6 +184,120 @@
   .totop{position:fixed;bottom:18px;left:18px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);
     background:var(--card2);color:var(--text);font-size:20px;cursor:pointer;box-shadow:0 6px 18px #0008;display:none}
   .totop.on{display:block}
+
+  /* dialog: settings, sync */
+  dialog.dlg{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto}
+  dialog.dlg::backdrop{background:#05061acc}
+  .dbox{padding:20px}
+  .dbox h2{margin-bottom:8px}
+  .dmsg{line-height:1.7;margin:8px 0}
+  .dsec{border-top:1px solid #ffffff1a;margin-top:10px;padding-top:12px;line-height:1.6}
+  .sw{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #ffffff14;cursor:pointer}
+  .dbox h2+.sw{border-top:0}
+  .sw span{flex:1;line-height:1.45}
+  .sw small{display:block;color:var(--muted);font-size:12.5px}
+  .sw input{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;border-radius:99px;margin:0;
+    background:#0c0f24;border:1px solid var(--line);position:relative;cursor:pointer;transition:background .2s}
+  .sw input::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:right .2s,background .2s}
+  .sw input:checked{background:var(--accent);border-color:var(--accent)}
+  .sw input:checked::after{right:23px;background:#fff}
+  .sw input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  /* home */
+  .hero{background:linear-gradient(135deg,#3a2a96,#5b2b8c);border:1px solid #8f73ff;border-radius:20px;padding:20px;margin-top:14px}
+  .hero .hk{font-size:12.5px;font-weight:800;color:#dcd2ff;letter-spacing:.04em}
+  .hero h2{font-size:23px;margin:6px 0 6px}
+  .hero p{margin:0 0 14px;line-height:1.65;color:#ece8ff}
+  .ready{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .ready .big{font-size:40px;font-weight:900;color:var(--gold);line-height:1}
+  .ready .rtxt{flex:1;min-width:200px;line-height:1.6}
+  .ready .rtxt small{display:block;color:var(--muted);font-size:13px}
+  .h3{margin:26px 0 0;font-size:18px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px}
+  .tile{appearance:none;text-align:start;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:13px;color:var(--text);
+    font-family:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:112px;transition:transform .12s,border-color .12s}
+  .tile:hover:not([disabled]){border-color:var(--accent);transform:translateY(-2px)}
+  .tile .ti{font-size:24px;line-height:1.1}
+  .tile b{font-size:15px}
+  .tile small{color:var(--muted);font-size:12.5px;line-height:1.4}
+  .tile .tc{margin-top:auto;padding-top:4px;font-size:12.5px;color:var(--gold);font-weight:800}
+  .tile[disabled]{opacity:.45;cursor:default}
+  .lvl-badge{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;background:#0c0f24;border:1px solid var(--line);white-space:nowrap}
+
+  /* question extras */
+  .verdict{border-radius:14px;padding:12px 14px;margin-top:16px;font-weight:800;line-height:1.6}
+  .verdict.ok{background:#16402b;border:1px solid var(--good)}
+  .verdict.no{background:#4a1c2a;border:1px solid var(--bad)}
+  .verdict small{display:block;font-weight:400;margin-top:6px;color:#eef0ff;font-size:14.5px}
+  .checkrow .btn{flex:1;min-width:150px}
+  .selhint{color:var(--muted);font-size:13px;margin-top:8px}
+  details.terms{margin-top:14px;background:#0c0f24;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+  details.terms summary{cursor:pointer;font-weight:700;color:#cfd4ff;font-size:14px}
+  .rstat{display:flex;gap:10px;align-items:center;font-size:14px}
+  .rstat .hearts{font-size:17px;letter-spacing:1px}
+
+  /* practice exam */
+  .mockbar{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#141838f2;
+    border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-top:14px;font-size:14px;backdrop-filter:blur(6px)}
+  .mtime{font-weight:900;font-size:17px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+  .mtime.low{color:var(--bad)}
+  .mnav{justify-content:space-between}
+  .mnav .btn{flex:1;min-width:0}
+  .btn.on{border-color:var(--gold);color:var(--gold)}
+  .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:12px;direction:ltr}
+  .qgrid button{appearance:none;height:36px;border-radius:8px;border:1px solid var(--line);background:#0c0f24;color:var(--muted);
+    font:inherit;font-size:13px;cursor:pointer;position:relative}
+  .qgrid button.a{background:#2b2a66;color:#fff;border-color:var(--accent)}
+  .qgrid button.f{border-color:var(--gold)}
+  .qgrid button.f::after{content:"🚩";position:absolute;top:-9px;right:-5px;font-size:11px}
+  .qgrid button.cur{outline:2px solid var(--gold);outline-offset:1px}
+  .qgrid button.ok{background:#16402b;border-color:var(--good);color:#fff}
+  .qgrid button.no{background:#4a1c2a;border-color:var(--bad);color:#fff}
+  .facts{margin:6px 0 0;padding-inline-start:4px;list-style:none;line-height:2}
+  .score{font-size:56px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  .score small{font-size:18px;color:var(--muted);font-weight:700;margin-inline-start:6px}
+  .score.pass{color:var(--good)} .score.fail{color:var(--gold)}
+  .scale{position:relative;height:12px;margin:16px 0 6px;overflow:visible}
+  .scale>i{border-radius:99px}
+  .scale .pm{position:absolute;top:-5px;bottom:-5px;width:2px;background:#fff}
+  .scale .pm span{position:absolute;top:18px;transform:translateX(50%);font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .trow{display:grid;grid-template-columns:minmax(0,1fr) 80px 44px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #ffffff14;font-size:14px}
+  .trow .tn2{direction:ltr;text-align:left;overflow-wrap:anywhere}
+  .trow .tn2 small{display:block;color:var(--muted);font-size:12px;direction:rtl;text-align:right}
+  .trow b{text-align:center}
+  details.rv{background:var(--card2);border-radius:12px;padding:8px 12px;margin-top:8px}
+  details.rv>summary{cursor:pointer;direction:ltr;text-align:left;font-size:14px;line-height:1.5}
+  details.rv .opt{cursor:default;margin-top:8px}
+
+  /* flashcards */
+  .flash{appearance:none;width:100%;min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center;
+    background:linear-gradient(160deg,#241f58,#1c2040);border:1px solid var(--accent);border-radius:20px;padding:24px;margin-top:14px;cursor:pointer;color:var(--text);font-family:inherit}
+  .flash .fen{direction:ltr;font-size:26px;font-weight:800;color:var(--gold);overflow-wrap:anywhere}
+  .flash .fhe{font-size:19px;line-height:1.6}
+  .flash .fhint{color:var(--muted);font-size:13px}
+
+  /* summary sheet */
+  .sl{padding:10px 0;border-top:1px solid #ffffff14;line-height:1.65}
+  .sl b{display:block}
+  .urow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid #ffffff14}
+  .urow>span{flex:1;min-width:200px;line-height:1.5}
+  .urow small{display:block;color:var(--muted);font-size:12.5px}
+  @media (max-width:480px){
+    #app{padding:12px 10px 60px}
+    .nav{flex-wrap:nowrap;gap:5px}
+    .nav button{flex:1 1 auto;padding:8px 6px;font-size:13px;white-space:nowrap}
+    h1{font-size:24px}
+    .card{padding:16px}
+    .hero{padding:16px}
+  }
+  @media print{
+    body{background:#fff;color:#000}
+    .hud,.nav,.totop,.noprint{display:none !important}
+    .card{border:0;background:none;padding:0}
+    .grp{color:#000}
+    .sl{border-color:#ccc}
+    .trap .tw,.trap .tr{color:#000}
+  }
 </style>
 </head>
 <body>
@@ -177,6 +307,7 @@
   <div id="screen"></div>
 </div>
 <button class="totop" id="totop" aria-label="לראש העמוד" title="לראש העמוד">↑</button>
+<dialog class="dlg" id="dlg" aria-label="חלון"></dialog>
 
 <script src="exams.js"></script>
 <script src="firebase-config.js"></script>
@@ -198,15 +329,16 @@
     lsSet(PREFS, {sound: old.sound!==false, lessons: old.lessons!==false, simple: !!old.simple});
     lsSet(examKey("developer-foundations"), {xp: old.xp||0, stats: old.stats||{}});
   })();
-  const DEF = {xp:0, stats:{}, sound:true, lessons:true, simple:false};
-  let exam = null, QS = [], LES = {}, EZ = {}, LEZ = {}, TOPICS = [];
+  const DEF = {xp:0, stats:{}, sound:true, lessons:true, simple:false, terms:true};
+  let exam = null, QS = [], QMAP = {}, LES = {}, EZ = {}, LEZ = {}, TOPICS = [];
   let save = Object.assign({}, DEF, lsGet(PREFS)||{});
   const persist = () => {
-    lsSet(PREFS, {sound: save.sound, lessons: save.lessons, simple: save.simple});
+    lsSet(PREFS, {sound: save.sound, lessons: save.lessons, simple: save.simple, terms: save.terms, cardDir: save.cardDir});
     if(exam){ lsSet(progKey(exam.id), {xp: save.xp, stats: save.stats}); scheduleSync(); }
   };
   let run = null, loadSeq = 0;
   let navCur = null, playPushed = false, lastRun = null, lessonCache = null, libQuery = "", bankState = {f:"all", t:"", q:""};
+  let dlgKind = null, deckCache = null, termCache = null, cards = null, mock = null, mockTimer = null, mockMapOpen = false, mockFilter = "all";
 
   /* ---------- password lock (only on the public site) ---------- */
   // באתר הציבורי (GitHub Pages) קבצי השאלות מוצפנים, ו-tools/build-site.js מוסיף ל-exams.js את SITE_LOCK.
@@ -240,14 +372,56 @@
   const IS_LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   const EMU = IS_LOCAL && new URLSearchParams(location.search).has("emu");
   const USE_FB = !!window.FIREBASE_CONFIG && (!IS_LOCAL || EMU);
-  let fb = null, user = null, syncStatus = "ok", fbDown = false;
-  // "denied" = השרת חוסם את השמירה (בדרך כלל כללי Firestore שלא פורסמו); "err" = תקלה זמנית, ננסה שוב
-  const syncErr = e => (e && e.code === "permission-denied") ? "denied" : "err";
-  const SYNC_MSG = {
-    ok: "ההתקדמות נשמרת בחשבון",
-    err: "הסנכרון האחרון נכשל. ההתקדמות שמורה במכשיר הזה, וננסה שוב בתשובה הבאה.",
-    denied: "השרת חוסם את השמירה בחשבון (כללי Firestore). ההתקדמות נשמרת רק במכשיר הזה עד שזה יתוקן."
+  let fb = null, user = null, syncStatus = "ok", syncCode = "", syncBusy = false, lastSyncOk = 0, fbDown = false, isAdmin = false;
+  let retryTimer = null, retryN = 0;
+  // מצבי השמירה בחשבון. לכל מצב: תווית קצרה לכפתור בסרגל העליון, והסבר מלא שנפתח בלחיצה עליו.
+  //   offline / err = תקלה זמנית: מנסים שוב לבד. denied = השרת סירב, ואז בודקים למה:
+  //   notlisted = החשבון לא ברשימת המשתמשים · rules = כללי האבטחה בשרת ישנים או לא פורסמו.
+  const SYNC = {
+    ok: ["☁️ נשמר", "ההתקדמות שלך נשמרת בחשבון שלך ועוברת בין הטלפון למחשב."],
+    busy: ["⏳ שומר…", "שומר את התשובות האחרונות בחשבון."],
+    offline: ["📴 אין חיבור", "אין חיבור לאינטרנט כרגע. ההתקדמות נשמרת במכשיר הזה ותעלה לחשבון לבד כשהחיבור יחזור."],
+    err: ["⚠️ לא נשמר", "השמירה בחשבון נכשלה הפעם. ההתקדמות שמורה במכשיר הזה, ואני מנסה שוב לבד בעוד כמה שניות."],
+    denied: ["⚠️ לא נשמר", "השרת סירב לשמור את ההתקדמות. היא נשמרת בינתיים רק במכשיר הזה."],
+    notlisted: ["⛔ לא ברשימה", "החשבון הזה עוד לא ברשימת המשתמשים של המשחק, ולכן השרת לא שומר את ההתקדמות שלו. מי שמנהל את המשחק צריך להוסיף אותו במסך 'ניהול משתמשים'. בינתיים ההתקדמות נשמרת רק במכשיר הזה."],
+    rules: ["⚠️ לא נשמר", "השרת חוסם את השמירה כי כללי האבטחה ב-Firebase לא מעודכנים. מי שמנהל את המשחק צריך לפרסם את הכללים החדשים (Firestore Database ← Rules ← Publish). בינתיים ההתקדמות נשמרת רק במכשיר הזה."]
   };
+  function syncErr(e){
+    const c = String((e && (e.code || e.message)) || "unknown");
+    syncCode = c;
+    if(/permission-denied/.test(c)){ diagnoseDenied(); return "denied"; }
+    if(!navigator.onLine || /unavailable|network|timeout|deadline/.test(c)) return "offline";
+    return "err";
+  }
+  // השרת סירב: בודקים אם המייל ברשימת המשתמשים. אם אי אפשר אפילו לקרוא את הרשימה, הכללים בשרת ישנים.
+  async function diagnoseDenied(){
+    if(!fb || !user || !user.email) return;
+    try{
+      const s = await fb.F.getDoc(fb.F.doc(fb.db, "allowed", user.email.toLowerCase()));
+      if(!s.exists() && !isAdmin && syncStatus === "denied") syncStatus = "notlisted";
+    }catch(e){ if(e && e.code === "permission-denied" && syncStatus === "denied") syncStatus = "rules"; }
+    paintSync();
+  }
+  function afterSyncResult(){
+    clearTimeout(retryTimer); retryTimer = null;
+    if(syncStatus === "ok"){ retryN = 0; lastSyncOk = Date.now(); }
+    else if(syncStatus === "err" || syncStatus === "offline"){ // ניסיון חוזר אוטומטי: 5 שניות, 15, 30, דקה, ואז כל 2 דקות
+      const wait = [5, 15, 30, 60, 120][Math.min(retryN++, 4)] * 1000;
+      retryTimer = setTimeout(() => { retryTimer = null; if(exam) syncNow(); else pullAll(); }, wait);
+    }
+    paintSync();
+  }
+  function syncChip(){
+    if(!user) return fbDown ? `<button class="chipb warn" id="syncb" type="button">📴 לא מחובר</button>` : "";
+    const st = syncBusy && syncStatus === "ok" ? "busy" : syncStatus;
+    const cls = st === "ok" || st === "busy" ? "" : st === "offline" ? "warn" : "bad";
+    return `<button class="chipb ${cls}" id="syncb" type="button" title="מצב השמירה בחשבון">${SYNC[st][0]}</button>`;
+  }
+  function paintSync(){
+    const b = $("#syncb");
+    if(b){ b.outerHTML = syncChip(); const n = $("#syncb"); if(n) n.onclick = syncDialog; }
+    if(dlgKind === "sync") syncDialog();
+  }
   const progKey = id => user ? `claude-cert-quest:${user.uid}:${id}` : examKey(id);
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
 
@@ -259,7 +433,7 @@
     const app = appM.initializeApp(cfg);
     const auth = A.getAuth(app), db = F.getFirestore(app);
     if(EMU){ A.connectAuthEmulator(auth, "http://127.0.0.1:9099", {disableWarnings:true}); F.connectFirestoreEmulator(db, "127.0.0.1", 8080); }
-    fb = {auth, db, A, F};
+    fb = {auth, db, A, F, appM, cfg};
   }
   const firstAuthState = () => new Promise(res => { const off = fb.A.onAuthStateChanged(fb.auth, u => { off(); res(u); }); });
 
@@ -292,6 +466,7 @@
     clearTimeout(syncTimer); syncTimer = null;
     const ex = exam, uid = user.uid, mine = {xp: save.xp, stats: save.stats};
     const ref = fb.F.doc(fb.db, "users", uid, "exams", ex.id);
+    syncBusy = true; paintSync();
     syncing = (async () => {
       try{
         const merged = await fb.F.runTransaction(fb.db, async tx => {
@@ -309,10 +484,10 @@
           if(!sameSave(now, merged)) syncAgain = true;
           if(changed && $("#goall")) home(); // מסך הבית מציג מספרים: מרעננים אם הגיע מידע ממכשיר אחר
         }
-        syncStatus = "ok";
+        syncStatus = "ok"; syncCode = "";
       }catch(e){ syncStatus = syncErr(e); console.warn("sync failed", e); }
-      syncing = null;
-      if(exam) hud();
+      syncing = null; syncBusy = false;
+      afterSyncResult();
       if(syncAgain){ syncAgain = false; syncNow(); }
     })();
     return syncing;
@@ -361,9 +536,18 @@
           lsSet(progKey(e.id), both);
         });
       }
-      syncStatus = "ok";
+      syncStatus = "ok"; syncCode = "";
     }catch(e){ syncStatus = syncErr(e); console.warn("could not sync progress", e); }
-    if(!exam && !run && $("[data-exam]")) picker(); else if(exam) hud();
+    afterSyncResult();
+    if(!exam && !run && $("[data-exam]")) picker();
+  }
+  // המנהל הוא המייל שקבוע בכללי האבטחה (firestore.rules), ולא בקוד הזה. מזהים אותו לפי זה שהשרת מרשה לו לקרוא את רשימת המשתמשים.
+  async function checkAdmin(){
+    isAdmin = false;
+    if(!fb || !user) return;
+    try{ await fb.F.getDocs(fb.F.query(fb.F.collection(fb.db, "allowed"), fb.F.limit(1))); isAdmin = true; }catch(e){}
+    if(isAdmin && syncStatus === "notlisted") syncStatus = "denied";
+    if(!exam && !run && $("[data-exam]")) picker();
   }
   // בטלפון, מעבר לאפליקציה אחרת מקפיא את הדף, ואז תשובה שעוד חיכתה לשליחה לא מגיעה לענן.
   // לכן שולחים מיד כשהדף מוסתר, ומושכים שוב כשחוזרים אליו.
@@ -374,7 +558,7 @@
   });
   window.addEventListener("pagehide", () => { if(fb && user) flushSync(); });
   async function afterSignIn(){
-    pullAll();
+    pullAll(); checkAdmin();
     if(LOCK && !key){
       $("#screen").innerHTML = `<p class="sub">פותח את התוכן…</p>`;
       key = await keyFromCloud();
@@ -428,7 +612,8 @@
   }
   async function signOut(){
     await flushSync().catch(()=>{});
-    user = null; key = null;
+    user = null; key = null; isAdmin = false; mock = null; cards = null; closeDlg();
+    syncStatus = "ok"; syncCode = ""; clearTimeout(retryTimer);
     try{ localStorage.removeItem(KEYK); }catch(e){}
     try{ await fb.A.signOut(fb.auth); }catch(e){}
     signInScreen("יצאת מהחשבון.");
@@ -494,7 +679,9 @@
     if(my !== loadSeq) return; // בינתיים נבחר מבחן אחר
     exam = ex;
     QS = window.QUESTIONS||[]; LES = window.LESSONS||{}; EZ = window.EASY||{}; LEZ = window.LESSONS_EASY||{};
+    QMAP = Object.fromEntries(QS.map(q => [q.id, q]));
     TOPICS = [...new Set(QS.map(q=>q.topic))];
+    deckCache = null; termCache = null; cards = null; mock = null;
     // התקדמות שנשמרה במכשיר לפני שהיה חשבון עוברת לחשבון הראשון שמתחבר בו
     const anon = user ? lsGet(examKey(ex.id)) : null;
     const mine = mergeSaves(lsGet(progKey(ex.id)), anon);
@@ -505,16 +692,21 @@
     syncNow();
   }
   // כתובת: #<מבחן>/<מסך>, כדי שכפתור "אחורה" בדפדפן ובטלפון יחזור למסך הקודם ולא יצא מהמבחן.
-  // מסכים: (ריק) נושאים · study/<מספר נושא> · lessons · lesson/<id> · bank · play (סבב פעיל)
+  // מסכים: (ריק) בית · study/<מספר נושא> · lessons · lesson/<id> · bank · play (סבב פעיל) · mock (מבחן דמו)
+  //        cards (כרטיסיות מונחים) · sheet (דף סיכום). מחוץ למבחנים: #admin (ניהול משתמשים).
   function route(){
     const h = decodeURIComponent(location.hash.slice(1)), k = h.indexOf("/");
     const id = k < 0 ? h : h.slice(0, k), sub = k < 0 ? "" : h.slice(k + 1);
+    stopMockTimer();
+    if(id === "admin") return adminScreen();
     if(!EXAMS.some(e => e.id === id)) return picker();
     if(exam && exam.id === id) return show(sub);
     openExam(id, sub);
   }
   function show(sub){
     const [p, a] = (sub || "").split("/");
+    stopMockTimer();
+    if(p !== "cards") cards = null;
     if(p === "play"){
       if(run) return run.done ? end(true) : step();
       if(lastRun){ run = lastRun; return end(true); } // "אחורה" מקטע לימוד שנפתח ממסך הסיכום
@@ -525,6 +717,9 @@
     if(p === "lessons") return library();
     if(p === "lesson" && a && LES[a]) return lessonPage(a);
     if(p === "bank") return bank();
+    if(p === "mock") return mockScreen();
+    if(p === "cards") return cardsScreen();
+    if(p === "sheet") return sheet();
     if(sub) history.replaceState(null, "", "#" + exam.id);
     home();
   }
@@ -566,6 +761,97 @@
   const topicEmoji = t => { const q = topicQs(t).find(q=>LES[q.lesson]); return q ? (LES[q.lesson].emoji||"📚") : "📚"; };
   const orderByTopic = pool => TOPICS.flatMap(t => shuffle(pool.filter(q=>q.topic===t)));
   const top = () => window.scrollTo({top:0,behavior:"smooth"});
+  const bdi = s => `<bdi>${esc(s)}</bdi>`;
+
+  /* ---------- spaced repetition (Leitner boxes) ---------- */
+  // לכל שאלה (ולכל כרטיס מונח, במפתח "g:<מונח>") נשמרים box ו-due: תשובה נכונה מעלה תיבה, טעות מחזירה לתיבה 0.
+  // התיבה קובעת בעוד כמה ימים השאלה חוזרת בחזרה היומית. "ניחשתי" ונכון = תיבה 1 (חוזרת מחר), כי עוד לא ידעת באמת.
+  const DAY = 864e5, GAPS = [0, 1, 3, 7, 14, 30];
+  const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / DAY);
+  const LEGACY = Math.floor(Date.UTC(2026, 11, 28) / DAY); // תשובות מלפני החזרה היומית: מתפזרות על השבוע שאחרי
+  const hashN = s => { let h = 0; for(const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+  function record(id, ok, guess){
+    const st = save.stats[id] || (save.stats[id] = {seen:0, right:0, last:null});
+    const prev = st.box != null ? st.box : (st.last === true ? 1 : 0);
+    st.seen++; st.last = ok; if(ok) st.right++;
+    st.box = !ok ? 0 : guess ? 1 : Math.min(prev + 1, 5);
+    st.due = today() + GAPS[st.box];
+    return st;
+  }
+  function dueOf(id){
+    const st = save.stats[id];
+    if(!st || !st.seen) return null;
+    if(st.due != null) return st.due;
+    return st.last === false ? LEGACY : LEGACY + 1 + hashN(id) % 6;
+  }
+  const isDue = id => { const d = dueOf(id); return d != null && d <= today(); };
+  const dueQs = () => QS.filter(q => isDue(q.id));
+  // שליטה בשאלה: 0 = לא נענתה או טעות אחרונה, ועולה עם התיבה (נכון שוב ושוב לאורך ימים = שליטה מלאה)
+  const mastery = q => { const s = save.stats[q.id]; if(!s || s.last !== true) return 0; const b = s.box != null ? s.box : 1; return b >= 3 ? 1 : b === 2 ? .8 : .6; };
+  const topicMastery = t => { const qs = topicQs(t); return qs.length ? qs.reduce((s, q) => s + mastery(q), 0) / qs.length : 0; };
+  const weightOf = t => (exam && exam.mock && exam.mock.weights && exam.mock.weights[t]) || 10;
+  function readiness(){
+    let s = 0, w = 0;
+    TOPICS.forEach(t => { const x = weightOf(t); s += x * topicMastery(t); w += x; });
+    return w ? s / w : 0;
+  }
+  const pct = x => Math.round(x * 100);
+  // סדר מעורבב (interleaving): נושאים מתחלפים, ולא שתי שאלות ברצף על אותו קטע לימוד
+  function mixOrder(pool){
+    const a = shuffle(pool);
+    for(let i = 1; i < a.length; i++){
+      if(a[i].lesson && a[i].lesson === a[i-1].lesson){
+        const j = a.findIndex((q, k) => k > i && q.lesson !== a[i-1].lesson);
+        if(j > 0) [a[i], a[j]] = [a[j], a[i]];
+      }
+    }
+    return a;
+  }
+  const stubborn = q => { const s = save.stats[q.id]; return !!s && s.last === false && (s.seen - s.right) >= 3; };
+  function reviewPool(){
+    const due = dueQs().sort((a, b) => dueOf(a.id) - dueOf(b.id) || ((save.stats[a.id].box || 0) - (save.stats[b.id].box || 0))).slice(0, 15);
+    if(due.length >= 10) return due;
+    return [...due, ...shuffle(QS.filter(q => !save.stats[q.id])).slice(0, 10 - due.length)];
+  }
+  const startReview = () => start(reviewPool(), "חזרה יומית", {mix:true, noHearts:true, noLessons:true, requeue:true, kind:"review"});
+
+  /* ---------- glossary terms (for cards and the terms box under a question) ---------- */
+  function deck(){
+    if(deckCache) return deckCache;
+    const seen = new Set(), out = [];
+    lessonOrder().forEach(o => (LES[o.id].glossary || []).forEach(g => {
+      const k = "g:" + String(g.en).trim().toLowerCase();
+      if(!seen.has(k)){ seen.add(k); out.push({k, en: g.en, he: g.he, lesson: o.id}); }
+    }));
+    return deckCache = out;
+  }
+  // וריאציות לחיפוש מונח בטקסט: השם המלא, בלי סוגריים, ומה שבסוגריים, וכל חלק של "א / ב"
+  function termIndex(){
+    if(termCache) return termCache;
+    const out = [];
+    deck().forEach(c => {
+      const base = String(c.en).toLowerCase(), vs = new Set([base]);
+      const noPar = base.replace(/\s*\([^)]*\)\s*/g, " ").trim(); vs.add(noPar);
+      (base.match(/\(([^)]+)\)/g) || []).forEach(m => vs.add(m.slice(1, -1).trim()));
+      base.split(" / ").forEach(p => vs.add(p.replace(/\s*\([^)]*\)\s*/g, " ").trim()));
+      vs.forEach(v => { if(v.length >= 3) out.push({v, c}); });
+    });
+    out.sort((a, b) => b.v.length - a.v.length);
+    return termCache = out;
+  }
+  function termsIn(text){
+    const t = String(text).toLowerCase(), found = [], used = [];
+    const edge = ch => !ch || !/[a-z0-9_]/.test(ch);
+    for(const {v, c} of termIndex()){
+      if(found.some(f => f.c === c)) continue;
+      let i = t.indexOf(v);
+      while(i >= 0 && !(edge(t[i-1]) && edge(t[i + v.length]))) i = t.indexOf(v, i + 1);
+      if(i < 0 || used.some(([s, e]) => i < e && i + v.length > s)) continue;
+      used.push([i, i + v.length]); found.push({c});
+      if(found.length >= 6) break;
+    }
+    return found.map(f => f.c);
+  }
 
   function floater(text, color, el){
     const r = (el||document.body).getBoundingClientRect();
@@ -613,7 +899,22 @@
         if(w && run.cur[k]) w.textContent = (run.cur[k].ok?"✅ ":"❌ ") + whyText(q, run.cur[k]);
       });
       const t = $("#tiptxt"); if(t) t.textContent = tipText(q);
+      document.querySelectorAll(".vwhy[data-k]").forEach(s => { const o = run.cur[+s.dataset.k]; if(o) s.textContent = whyText(q, o); });
     }
+  }
+  // כל מלכודת כתובה כ-"'משפט שנשמע נכון': למה הוא שגוי / מה נכון". מציגים את שני החלקים בנפרד, עם תווית ברורה.
+  function trapParts(t){
+    t = String(t);
+    const m = t.match(/^\s*['"‘“](.+?)['"’”]\s*:\s*([\s\S]+)$/);
+    if(m) return [m[1], m[2]];
+    const k = t.indexOf(": ");
+    return k > 0 ? [t.slice(0, k), t.slice(k + 2)] : [null, t];
+  }
+  function trapsHTML(traps){
+    return `<div class="traps"><b>⚠️ מלכודות במבחן<span class="tsub">משפטים שנשמעים נכון ומופיעים כתשובות שגויות. בכל שורה: ❌ מה שמפתה לבחור, ✅ מה נכון בפועל.</span></b>
+      ${traps.map(t => { const [w, r] = trapParts(t);
+        return `<div class="trap">${w ? `<div class="tw"><span class="tg">❌ טעות</span><span>${fmt(w)}</span></div>` : ""}
+          <div class="tr"><span class="tg">${w ? "✅ בפועל" : "💡 לזכור"}</span><span>${fmt(r)}</span></div></div>`; }).join("")}</div>`;
   }
   function lessonHTML(id){ return `<div class="lwrap" data-lesson="${esc(id)}">${lessonInner(id)}</div>`; }
   function lessonInner(id){
@@ -629,57 +930,111 @@
       ${l.glossary
         ? `<div class="gloss"><b>🇬🇧 מילון מונחים (כמו שמופיעים במבחן)</b>${l.glossary.map(g=>`<div class="gl"><span class="en">${esc(g.en)}</span><span class="he">${esc(g.he)}</span></div>`).join("")}</div>`
         : (l.terms?`<div class="chips">${l.terms.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>`:"")}
-      ${l.traps?`<div class="traps"><b>⚠️ מלכודות נפוצות במבחן</b><ul>${l.traps.map(t=>`<li>${fmt(t)}</li>`).join("")}</ul></div>`:""}
+      ${l.traps?trapsHTML(l.traps):""}
       ${l.remember?`<div class="tip"><b>💡 לזכור:</b> ${fmt(l.remember)}</div>`:""}
       ${l.note?`<div class="lnote">ℹ️ ${fmt(l.note)}</div>`:""}
     </div>`;
   }
 
   /* ---------- HUD ---------- */
+  // סרגל עליון: שם המבחן (חזרה לבית), רמה ו-XP, מצב שמירה (לחיץ, עם הסבר), עברית פשוטה, והגדרות. כל כפתור עם מילים, לא רק אייקון.
   function hud(){
-    const hearts = run ? "❤️".repeat(Math.max(run.hearts,0))+"🖤".repeat(3-Math.max(run.hearts,0)) : "❤️❤️❤️";
-    $("#hud").innerHTML =
-      (exam ? `<span class="lvl">⭐ רמה ${level()}</span>
-       <div class="xpbar"><i style="width:${xpInLevel()}%"></i></div>
-       <span>${save.xp} XP</span>
-       <span class="streak">🔥 ${run?run.streak:0}</span>
-       <span class="hearts" id="hearts">${hearts}</span>
-       ${user ? `<span title="${SYNC_MSG[syncStatus]}">${syncStatus==="ok" ? "☁️" : "⚠️ לא מסונכרן"}</span>`
-              : fbDown ? `<span title="לא הצלחתי להתחבר לחשבון. ההתקדמות נשמרת רק במכשיר הזה.">📴 לא מחובר</span>` : ""}`
-       : `<span class="lvl">${fb && !user ? "👤 כניסה" : LOCK && !key ? "🔒 נעול" : "🎓 בחירת מבחן"}</span><div class="xpbar" style="visibility:hidden"></div>`) +
-      `<button class="simp ${save.simple?"on":""}" id="simp" title="הסברים בעברית פשוטה">🧒 עברית פשוטה: ${save.simple?"דלוק":"כבוי"}</button>
-       <button class="snd" id="snd" title="צליל">${save.sound?"🔊":"🔇"}</button>`;
-    $("#snd").onclick = () => { save.sound=!save.sound; persist(); hud(); };
-    $("#simp").onclick = () => { save.simple=!save.simple; persist(); hud(); refreshTexts(); };
+    const brand = exam ? `${exam.emoji || "🎓"} ${esc(exam.code || exam.name)}` : "⚔️ Claude Cert Quest";
+    $("#hud").innerHTML = `<button class="brand" id="brand" type="button">${brand}</button>
+      ${exam ? `<div class="lvlbox" title="רמה ונקודות ניסיון: כל תשובה נכונה מוסיפה XP"><span class="lvl">⭐ רמה ${level()}</span>
+        <div class="xpbar"><i style="width:${xpInLevel()}%"></i></div><span class="xpn"><bdi>${save.xp} XP</bdi></span></div>` : `<span class="sp"></span>`}
+      ${syncChip()}
+      ${exam ? `<button class="simp ${save.simple?"on":""}" id="simp" type="button" aria-pressed="${!!save.simple}" title="הסברים ודימויים בעברית יומיומית">🧒 עברית פשוטה${save.simple?" ✓":""}</button>` : ""}
+      <button class="chipb" id="gear" type="button">⚙️ הגדרות</button>`;
+    $("#brand").onclick = () => { if(!exam) return; if(run) return leaveRun(true); go(""); };
+    if($("#simp")) $("#simp").onclick = () => { save.simple=!save.simple; persist(); hud(); refreshTexts(); };
+    if($("#syncb")) $("#syncb").onclick = syncDialog;
+    $("#gear").onclick = settingsDlg;
     nav();
   }
 
+  /* ---------- dialogs ---------- */
+  function openDlg(kind, html, bind){
+    const d = $("#dlg"); dlgKind = kind;
+    d.innerHTML = `<div class="dbox">${html}</div>`;
+    if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+    d.querySelectorAll("[data-close]").forEach(b => b.onclick = closeDlg);
+    if(bind) bind();
+  }
+  function closeDlg(){ const d = $("#dlg"); if(d.open){ if(d.close) d.close(); else d.removeAttribute("open"); } dlgKind = null; }
+  $("#dlg").addEventListener("click", e => { if(e.target.id === "dlg") closeDlg(); });
+  $("#dlg").addEventListener("close", () => { dlgKind = null; });
+  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "עכשיו" : m < 60 ? `לפני ${m} דקות` : `לפני ${Math.round(m/60)} שעות`; };
+
+  function syncDialog(){
+    if(!user){
+      return openDlg("sync", `<h2>📴 לא מחובר לחשבון</h2>
+        <p class="dmsg">לא הצלחתי להתחבר לשרת החשבונות, ולכן ההתקדמות נשמרת רק במכשיר הזה. זה קורה בדרך כלל בלי אינטרנט או ברשת שחוסמת את Firebase.</p>
+        <div class="row"><button class="btn" id="dre">🔄 לנסות שוב</button><button class="btn alt" data-close>סגירה</button></div>`,
+        () => { $("#dre").onclick = () => location.reload(); });
+    }
+    const st = syncBusy && syncStatus === "ok" ? "busy" : syncStatus;
+    openDlg("sync", `<h2>${SYNC[st][0]} · שמירת ההתקדמות</h2>
+      <p class="dmsg">${SYNC[st][1]}</p>
+      <p class="sub" style="margin:0">👤 מחובר/ת בתור: ${bdi(user.email || "")}<br>לכל משתמש היסטוריה משלו: מה שעונים כאן נשמר רק בחשבון הזה.</p>
+      ${lastSyncOk ? `<p class="sub" style="margin:8px 0 0">נשמר לאחרונה ${ago(lastSyncOk)}.</p>` : ""}
+      ${syncCode && st !== "ok" && st !== "busy" ? `<p class="sub" style="margin:8px 0 0">פרטים טכניים: <code>${esc(syncCode)}</code></p>` : ""}
+      ${st === "rules" && isAdmin ? `<p class="lnote">את הכללים החדשים מדביקים בקונסול של Firebase. ההוראות נמצאות בקובץ firestore.rules בריפו.</p>` : ""}
+      <div class="row"><button class="btn" id="dre">🔄 לשמור עכשיו</button><button class="btn alt" data-close>סגירה</button></div>`,
+      () => { $("#dre").onclick = async () => { const b = $("#dre"); b.disabled = true; b.textContent = "שומר…"; retryN = 0; await (exam ? syncNow() : pullAll()); if(dlgKind === "sync") syncDialog(); }; });
+  }
+
+  function settingsDlg(){
+    openDlg("settings", `<h2>⚙️ הגדרות</h2>
+      <label class="sw"><input type="checkbox" id="s_snd" ${save.sound?"checked":""}><span><b>🔊 צלילים</b><small>צליל קצר בתשובה נכונה, בטעות ובסוף סבב</small></span></label>
+      <label class="sw"><input type="checkbox" id="s_simp" ${save.simple?"checked":""}><span><b>🧒 עברית פשוטה</b><small>הסברים ודימויים בשפה יומיומית</small></span></label>
+      <label class="sw"><input type="checkbox" id="lt" ${save.lessons!==false?"checked":""}><span><b>📚 קטע לימוד לפני שאלות</b><small>בסבב לפי נושא: קודם קוראים את קטע הלימוד, ואז עונים</small></span></label>
+      <label class="sw"><input type="checkbox" id="s_terms" ${save.terms!==false?"checked":""}><span><b>📖 מונחים מתחת לשאלה</b><small>פירוש בעברית למונחים באנגלית שמופיעים בשאלה</small></span></label>
+      ${user || exam ? `<div class="dsec">
+        ${user ? `<div>👤 ${bdi(user.email || "")}<br><small class="sub">ההתקדמות שלך נשמרת בחשבון שלך בלבד.</small></div>` : ""}
+        <div class="row">
+          ${user ? `<button class="btn sm alt" id="s_sync" type="button">☁️ מצב שמירה</button>` : ""}
+          ${exam ? `<button class="btn sm alt" id="s_exams" type="button">🎓 החלפת מבחן</button>` : ""}
+          ${isAdmin ? `<button class="btn sm alt" id="s_admin" type="button">🛡️ ניהול משתמשים</button>` : ""}
+          ${user ? `<button class="btn sm alt" id="s_out" type="button">↩ יציאה מהחשבון</button>` : ""}
+        </div></div>` : ""}
+      <div class="row"><button class="btn" data-close type="button">סגירה</button></div>`, () => {
+      $("#s_snd").onchange = e => { save.sound = e.target.checked; persist(); beep([660, 880], .08); };
+      $("#s_simp").onchange = e => { save.simple = e.target.checked; persist(); hud(); refreshTexts(); };
+      $("#lt").onchange = e => { save.lessons = e.target.checked; persist(); };
+      $("#s_terms").onchange = e => { save.terms = e.target.checked; persist(); };
+      if($("#s_sync")) $("#s_sync").onclick = syncDialog;
+      if($("#s_exams")) $("#s_exams").onclick = () => { closeDlg(); if(run && !run.done && (run.i > 0 || run.answered) && !confirm("לצאת מהסבב? התשובות שכבר ענית נשמרו.")) return; location.hash = ""; };
+      if($("#s_admin")) $("#s_admin").onclick = () => { closeDlg(); location.hash = "admin"; };
+      if($("#s_out")) $("#s_out").onclick = () => { closeDlg(); signOut(); };
+    });
+  }
+
   /* ---------- top navigation ---------- */
-  // navCur: "" נושאים · "lessons" · "bank" · "play" (בסבב אף לשונית לא מסומנת). בלי מבחן פתוח אין ניווט.
+  // navCur: "" בית · "lessons" · "bank" · "mock" · "play" (בסבב אף לשונית לא מסומנת). בלי מבחן פתוח אין ניווט.
   function nav(){
     const el = $("#nav");
     if(!exam){ el.innerHTML = ""; return; }
-    const tabs = [["", "🏠 נושאים"], ["lessons", "📚 קטעי לימוד"], ["bank", "📋 בנק שאלות"], ["exams", "🎓 מבחנים"]];
+    const tabs = [["", "🏠 בית"], ["lessons", "📚 לימוד"], ["bank", "📋 שאלות"], ["mock", "🎓 מבחן דמו"]];
     el.innerHTML = tabs.map(([p, l]) => `<button type="button" data-nav="${p}" ${p === navCur ? 'aria-current="page"' : ""}>${l}</button>`).join("");
     el.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => {
       const p = b.dataset.nav;
       if(run && p === "") return leaveRun(true);
       if(run && !run.done && (run.i > 0 || run.answered) && !confirm("לצאת מהסבב? התשובות שכבר ענית נשמרו.")) return;
-      if(p === "exams"){ location.hash = ""; return; }
       go(p);
     });
   }
 
   /* ---------- exam picker ---------- */
   function picker(){
-    flushSync(); ++loadSeq; run = null; exam = null; navCur = null; hud();
+    flushSync(); stopMockTimer(); ++loadSeq; run = null; exam = null; navCur = null; hud();
     $("#screen").innerHTML = `
       <h1>⚔️ Claude Cert Quest</h1>
-      <p class="sub">בוחרים מבחן ואז נושא. לפני כל נושא יש קטע לימוד קצר, ואחרי כל תשובה מקבלים הסבר לכל אפשרות.</p>
+      <p class="sub">בוחרים מבחן. בכל מבחן יש קטעי לימוד קצרים, שאלות בסגנון המבחן עם הסבר לכל תשובה, חזרה יומית ומבחן דמו.</p>
       <div class="topics">
         ${EXAMS.map(e=>{
           const st = lsGet(progKey(e.id)) || {};
-          const right = Object.values(st.stats||{}).filter(s=>s && s.last===true).length;
+          const right = Object.entries(st.stats||{}).filter(([k, s]) => !k.startsWith("g:") && s && s.last===true).length;
           return `<div class="tcard">
             <div class="te">${e.emoji||"🎓"}</div>
             <div class="tn">${esc(e.name)}<br><small>${esc(e.level)}${e.code?" · "+esc(e.code):""}</small></div>
@@ -689,60 +1044,101 @@
           </div>`;
         }).join("")}
       </div>
-      ${user ? `<div class="acct sub"><span>👤 ${esc(user.email||"")} · ${syncStatus==="ok" ? "☁️ " : "⚠️ "}${SYNC_MSG[syncStatus]}</span>
-        <button class="btn sm alt" id="out">יציאה</button></div>`
+      ${user ? `<div class="acct sub"><span>👤 ${bdi(user.email||"")} · ${SYNC[syncStatus][0]}</span>
+        ${isAdmin ? `<button class="btn sm alt" id="adm">🛡️ ניהול משתמשים</button>` : ""}
+        <button class="btn sm alt" id="out">↩ יציאה</button></div>`
       : fbDown ? `<div class="acct sub"><span>📴 לא הצלחתי להתחבר לחשבון, ולכן ההתקדמות נשמרת רק במכשיר הזה.</span>
         <button class="btn sm alt" id="retry">לנסות שוב</button></div>` : ""}`;
     document.querySelectorAll("[data-exam]").forEach(b => b.onclick = () => { location.hash = b.dataset.exam; });
     if($("#out")) $("#out").onclick = signOut;
+    if($("#adm")) $("#adm").onclick = () => { location.hash = "admin"; };
     if($("#retry")) $("#retry").onclick = () => location.reload();
     top();
   }
 
-  /* ---------- home: topics ---------- */
+  /* ---------- home ---------- */
+  // מסך הבית: צעד אחד מומלץ (הכי חשוב עכשיו), כמה אני מוכן למבחן, דרכי תרגול, ונושאים.
+  function nextStep(){
+    const m = mockLoad();
+    if(m && !m.done){
+      const left = mockLeft(m), n = Object.values(m.ans).filter(a => a.length).length;
+      return left <= 0 && m.paused == null
+        ? {e:"⏱", t:"הזמן של מבחן הדמו נגמר", d:"המבחן מוגש עם התשובות שסימנת. בתוצאות: ציון ופירוט לפי תחום.", b:"📊 לתוצאות", f:() => go("mock")}
+        : {e:"🎓", t:"להמשיך את מבחן הדמו", d:`ענית על ${n} מתוך ${m.ids.length} · ${m.paused != null ? "בהפסקה, " : ""}נשארו ${clock(left)}`, b:"▶ להמשיך", f:() => go("mock")};
+    }
+    const due = dueQs().length;
+    if(due >= 3) return {e:"📅", t:"חזרה יומית", d:`${due} שאלות שהגיע הזמן לחזור עליהן${due > 15 ? " (15 בכל פעם)" : ""}, בערך ${Math.max(2, Math.round(Math.min(due, 15) * 0.6))} דקות. חזרה במרווחים שהולכים וגדלים היא הדרך הכי יעילה לזכור לאורך זמן.`, b:"📅 להתחיל חזרה", f:startReview};
+    const t = TOPICS.find(t => topicQs(t).some(q => !save.stats[q.id]));
+    if(t){
+      const fresh = topicQs(t).filter(q => !save.stats[q.id]);
+      return {e:topicEmoji(t), t:`להמשיך ללמוד: ${bdi(t)}`, d:`${fresh.length} שאלות שעוד לא ענית בנושא. לפני כל שאלה מופיע קטע לימוד קצר.`, b:"⚔️ להמשיך ללמוד", f:() => start(fresh, t)};
+    }
+    const miss = missedIds().length;
+    if(miss) return {e:"🔁", t:"לתקן טעויות", d:`${miss} שאלות שטעית בהן בפעם האחרונה. כל טעות שמתקנים היא נקודה במבחן.`, b:"🔁 לתרגל טעויות", f:() => start(QS.filter(q => missedIds().includes(q.id)), "תרגול טעויות", {noHearts:true, requeue:true, mix:true})};
+    return {e:"🎓", t:"מבחן דמו", d:"ענית על כל השאלות. זה הזמן לבדוק את עצמך בתנאי מבחן: 70 שאלות בשעתיים.", b:"🎓 למבחן הדמו", f:() => go("mock")};
+  }
   function home(){
     run = null; navCur = ""; hud();
-    const miss = missedIds().length;
-    const done = QS.filter(isRight).length;
-    const fresh = QS.filter(q => !save.stats[q.id]).length;
+    const miss = missedIds().length, fresh = QS.filter(q => !save.stats[q.id]).length, due = dueQs().length;
+    const r = readiness(), ns = nextStep(), dk = deck(), cardsDue = dk.filter(c => isDue(c.k)).length;
+    const hist = lsGet(mockHistKey()) || [], lastMock = hist[0];
+    const weak = TOPICS.slice().sort((a, b) => weightOf(b) * (1 - topicMastery(b)) - weightOf(a) * (1 - topicMastery(a)))[0];
+    const answered = QS.filter(q => save.stats[q.id]).length;
+    const tile = (id, ic, t, d, c, off) => `<button class="tile" id="${id}" type="button" ${off ? "disabled" : ""}><span class="ti">${ic}</span><b>${t}</b><small>${d}</small>${c ? `<span class="tc">${c}</span>` : ""}</button>`;
     $("#screen").innerHTML = `
-      <h1>⚔️ ${esc(exam.name)}</h1>
-      <p class="sub"><b>${esc(exam.level)}${exam.code?" · "+esc(exam.code):""}</b> · בוחרים נושא, קוראים קטע לימוד קצר, ואז נלחמים בשאלות. אחרי כל תשובה מקבלים הסבר לכל אפשרות.</p>
-      <div class="card">
-        <div class="row" style="margin-top:0">
-          <div class="stat"><b>${QS.length}</b><span>שאלות בבנק</span></div>
-          <div class="stat"><b>${done}</b><span>נענו נכון בפעם האחרונה</span></div>
-          <div class="stat"><b>${miss}</b><span>טעויות לתרגול</span></div>
-        </div>
-        <div class="row">
-          <button class="btn" id="quick" ${QS.length?"":"disabled"}>⚡ סבב מהיר · ${Math.min(10, QS.length)} שאלות</button>
-          <button class="btn alt" id="gonew" ${fresh?"":"disabled"}>🆕 שאלות שעוד לא ענית (${fresh})</button>
-          <button class="btn alt" id="gom" ${miss?"":"disabled"}>🔁 תרגל טעויות (${miss})</button>
-          <button class="btn alt" id="goall" ${QS.length?"":"disabled"}>⚔️ כל הנושאים (${QS.length})</button>
-        </div>
-        <label class="toggle"><input type="checkbox" id="lt" ${save.lessons!==false?"checked":""}> הצג קטע לימוד לפני כל נושא</label>
+      <h1>👋 שלום!</h1>
+      <p class="sub" style="margin-bottom:0">${esc(exam.name)} · ${esc(exam.level)}${exam.code ? " · " + esc(exam.code) : ""}</p>
+      <div class="hero">
+        <div class="hk">הצעד הבא שלך</div>
+        <h2>${ns.e} ${ns.t}</h2>
+        <p>${ns.d}</p>
+        <button class="btn" id="nextgo" type="button">${ns.b}</button>
       </div>
-      <h3 style="margin:22px 0 0">נושאים</h3>
+      <div class="card ready">
+        <div class="big">${pct(r)}%</div>
+        <div class="rtxt"><b>📈 מוכנות למבחן</b>
+          <small>שליטה בחומר לפי משקל כל תחום במבחן. עולה כשעונים נכון שוב, אחרי כמה ימים.</small>
+          <small>ענית על ${answered} מתוך ${QS.length} שאלות${due ? ` · ${due} לחזרה היום` : ""}${miss ? ` · ${miss} טעויות פתוחות` : ""}</small>
+          ${answered && weak ? `<small>🎯 כדאי להתמקד ב-${bdi(weak)}: משקל ${weightOf(weak)}% במבחן, ושליטה של ${pct(topicMastery(weak))}%.</small>` : ""}
+          ${lastMock ? `<small>🎓 מבחן דמו אחרון: <b>${lastMock.score}</b> ${lastMock.pass ? "(עובר ✓)" : "(מתחת ל-720)"}</small>` : ""}
+        </div>
+      </div>
+      <h3 class="h3">🏋️ דרכים לתרגל</h3>
+      <div class="tiles">
+        ${tile("review", "📅", "חזרה יומית", "שאלות שהגיע הזמן לחזור עליהן, מעורבבות מכל הנושאים", due ? `${due} מחכות` : fresh ? "אין לחזרה · 10 חדשות" : "אין כרגע", !due && !fresh)}
+        ${tile("quick", "⚡", "סבב מהיר", "10 שאלות אקראיות מכל הנושאים", `${Math.min(10, QS.length)} שאלות`, !QS.length)}
+        ${tile("gomock", "🎓", "מבחן דמו", "70 שאלות · שעתיים · ציון <bdi style=\"white-space:nowrap\">100–1000</bdi>, כמו במבחן", lastMock ? `אחרון: ${lastMock.score}` : "")}
+        ${tile("gom", "🔁", "הטעויות שלי", "שאלות שטעית בהן בפעם האחרונה", miss ? `${miss} שאלות` : "אין טעויות פתוחות", !miss)}
+        ${tile("gonew", "🆕", "שאלות חדשות", "שאלות שעוד לא ענית עליהן, עם קטע לימוד לפני כל אחת", `${fresh} שאלות`, !fresh)}
+        ${tile("gocards", "🃏", "כרטיסיות מונחים", "מונח באנגלית, פירוש בעברית (ולהפך)", `${dk.length} מונחים${cardsDue ? ` · ${cardsDue} לחזרה` : ""}`, !dk.length)}
+        ${tile("gosheet", "📄", "דף סיכום", "כל שורות ה'לזכור' בעמוד אחד, לקריאה לפני המבחן", "")}
+        ${tile("goall", "⚔️", "קרב על כל השאלות", "כל הבנק, נושא אחרי נושא, עם 3 לבבות", `${QS.length} שאלות`, !QS.length)}
+      </div>
+      <h3 class="h3">🗂️ נושאים</h3>
       <div class="topics">
-        ${TOPICS.map((t,i)=>{
-          const qs=topicQs(t), m=qs.filter(isRight).length;
-          const hasL = qs.some(q=>LES[q.lesson]);
+        ${TOPICS.map((t, i) => {
+          const qs = topicQs(t), m = qs.filter(isRight).length, tm = topicMastery(t);
+          const hasL = qs.some(q => LES[q.lesson]);
           return `<div class="tcard">
             <div class="te">${topicEmoji(t)}</div>
             <div class="tn">${esc(t)}</div>
-            <div class="tm">${qs.length} שאלות · ${m} נענו נכון</div>
-            <div class="tbar"><i style="width:${qs.length?m/qs.length*100:0}%"></i></div>
+            <div class="tm">שליטה ${pct(tm)}% · ${m}/${qs.length} נכון${exam.mock && exam.mock.weights && exam.mock.weights[t] ? ` · ${exam.mock.weights[t]}% מהמבחן` : ""}</div>
+            <div class="tbar"><i style="width:${pct(tm)}%"></i></div>
             <div class="row">
-              <button class="btn sm" data-go="${i}">⚔️ התחל</button>
-              ${hasL?`<button class="btn sm alt" data-read="${i}">📖 לימוד בלבד</button>`:""}
+              <button class="btn sm" data-go="${i}">⚔️ לתרגל</button>
+              ${hasL ? `<button class="btn sm alt" data-read="${i}">📖 ללמוד</button>` : ""}
             </div></div>`;
         }).join("")}
       </div>`;
-    $("#goall").onclick = () => start(QS, "כל הנושאים");
-    $("#quick").onclick = () => start(shuffle(QS).slice(0, 10), "סבב מהיר");
+    $("#nextgo").onclick = ns.f;
+    $("#review").onclick = startReview;
+    $("#quick").onclick = () => start(shuffle(QS).slice(0, 10), "סבב מהיר", {mix:true, noLessons:true});
+    $("#gomock").onclick = () => go("mock");
+    $("#gom").onclick = () => start(QS.filter(q => missedIds().includes(q.id)), "תרגול טעויות", {noHearts:true, requeue:true, mix:true});
     $("#gonew").onclick = () => start(QS.filter(q => !save.stats[q.id]), "שאלות חדשות");
-    $("#gom").onclick = () => start(QS.filter(q=>missedIds().includes(q.id)), "תרגול טעויות");
-    $("#lt").onchange = e => { save.lessons = e.target.checked; persist(); };
+    $("#gocards").onclick = () => go("cards");
+    $("#gosheet").onclick = () => go("sheet");
+    $("#goall").onclick = () => start(QS, "כל הנושאים");
     document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const t = TOPICS[+b.dataset.go]; start(topicQs(t), t); });
     document.querySelectorAll("[data-read]").forEach(b => b.onclick = () => go("study/" + b.dataset.read));
     top();
@@ -759,6 +1155,14 @@
       if(LES[q.lesson] && !seen.has(q.lesson)){ seen.add(q.lesson); out.push({id:q.lesson, topic:t}); }
     }));
     return lessonCache = out;
+  }
+  // רמת שליטה בקטע, לפי השאלות שלו: לא התחלת / בתהליך / כמעט שם / בשליטה
+  function lessonLevel(id){
+    const qs = lessonQs(id);
+    if(!qs.length) return `<span class="lvl-badge">📖 קריאה</span>`;
+    if(!qs.some(q => save.stats[q.id])) return `<span class="lvl-badge">⚪ לא התחלת</span>`;
+    const m = qs.reduce((s, q) => s + mastery(q), 0) / qs.length;
+    return `<span class="lvl-badge">${m >= .9 ? "🟢 בשליטה" : m >= .5 ? "🟡 כמעט שם" : "🟠 בתהליך"}</span>`;
   }
   function lessonText(id){ // טקסט לחיפוש: כותרת, פתיח, נקודות, מונחים ומלכודות, בשתי הגרסאות
     return [LES[id], LEZ[id]].filter(Boolean).map(l => [l.title, l.intro, l.analogy, l.remember,
@@ -807,7 +1211,7 @@
         const r = rows.filter(o => o.topic === t);
         return r.length ? `<h3 class="grp">${esc(t)}</h3><div class="list">${r.map(o => { const qs = lessonQs(o.id);
           return `<button class="li" data-open="${esc(o.id)}"><span class="le">${LES[o.id].emoji||"📚"}</span>
-            <span class="lt">${esc(lessonView(o.id).title)}<span class="lm">${qs.length} שאלות · ${qs.filter(isRight).length} נענו נכון</span></span></button>`; }).join("")}</div>` : "";
+            <span class="lt">${esc(lessonView(o.id).title)}<span class="lm">${lessonLevel(o.id)} · ${qs.length} שאלות · ${qs.filter(isRight).length} נענו נכון</span></span></button>`; }).join("")}</div>` : "";
       }).join("") : `<p class="sub" style="margin-top:14px">לא נמצא קטע שמתאים לחיפוש.</p>`;
       document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => go("lesson/" + b.dataset.open));
     };
@@ -872,29 +1276,37 @@
   }
 
   /* ---------- run ---------- */
-  function start(pool, label){
+  // opts: mix = סדר מעורבב · noHearts = בלי לבבות (חזרה ותרגול טעויות לא נגמרים באמצע) · noLessons = בלי קטע לימוד לפני שאלה
+  //       requeue = שאלה שטעית בה חוזרת פעם אחת בסוף הסבב · kind = סוג הסבב (review / ...)
+  function start(pool, label, opts){
     if(!pool.length) return;
-    run = {pool, label: label || "", qs:orderByTopic(pool), i:0, hearts:3, streak:0, best:0, correct:0, xpGain:0,
-           missed:[], answered:false, cur:null, shown:new Set(), inLesson:false, done:false};
+    opts = opts || {};
+    run = {pool, label: label || "", opts, qs: opts.mix ? mixOrder(pool) : orderByTopic(pool), i:0, hearts: opts.noHearts ? Infinity : 3,
+           streak:0, best:0, correct:0, answers:0, xpGain:0, missed:[], requeued:new Set(), answered:false, cur:null, shown:new Set(), inLesson:false, done:false};
     lastRun = null;
     if(!/\/play$/.test(decodeURIComponent(location.hash))) playPushed = true;
     go("play");
   }
-  // שורה מעל הסבב: יציאה ושם הסבב
+  const heartsHTML = () => isFinite(run.hearts) ? "❤️".repeat(Math.max(run.hearts,0)) + "🖤".repeat(3 - Math.max(run.hearts,0)) : "";
+  // שורה מעל הסבב: יציאה, שם הסבב, לבבות ורצף
   const runBar = () => `<div class="barline"><button class="btn sm alt" id="quit">✖ יציאה מהסבב</button>
-    <span class="lbl2">${esc(run.label)}</span></div>`;
+    <span class="lbl2">${esc(run.label)}</span>
+    <span class="rstat">${isFinite(run.hearts) ? `<span class="hearts" id="hearts" title="לבבות: כל טעות מורידה אחד">${heartsHTML()}</span>` : ""}
+      <span id="streakv" title="רצף תשובות נכונות">🔥 ${run.streak}</span></span></div>`;
+  const updRun = () => { const h = $("#hearts"); if(h) h.textContent = heartsHTML(); const s = $("#streakv"); if(s) s.textContent = "🔥 " + run.streak; };
   const bindQuit = () => { const b = $("#quit"); if(b) b.onclick = () => leaveRun(true); };
 
   function step(){
     const q = run.qs[run.i];
-    if(save.lessons!==false && q.lesson && LES[q.lesson] && !run.shown.has(q.lesson)) return showLesson(q.lesson);
+    const wantLesson = (save.lessons !== false && !run.opts.noLessons) || stubborn(q);
+    if(wantLesson && q.lesson && LES[q.lesson] && !run.shown.has(q.lesson)) return showLesson(q.lesson, stubborn(q));
     question();
   }
 
-  function showLesson(id){
+  function showLesson(id, hard){
     run.shown.add(id); run.inLesson = true; navCur = "play"; hud();
     $("#screen").innerHTML = `${runBar()}
-      <div class="step">📚 שלב לימוד · לפני שאלה ${run.i+1} מתוך ${run.qs.length}</div>
+      <div class="step">${hard ? "🧱 טעית כמה פעמים בשאלה הבאה, אז קודם עוברים שוב על החומר" : `📚 שלב לימוד · לפני שאלה ${run.i+1} מתוך ${run.qs.length}`}</div>
       ${lessonHTML(id)}
       <div class="row"><button class="btn" id="toq">הבנתי, לשאלה ➜</button></div>
       <div class="kbd">Enter להמשך · Esc ליציאה</div>`;
@@ -903,14 +1315,22 @@
     top();
   }
 
+  function termsBox(q){
+    if(save.terms === false) return "";
+    const ts = termsIn(q.q + "\n" + q.options.map(o => o.t).join("\n"));
+    return ts.length ? `<details class="terms"><summary>📖 מונחים בשאלה (${ts.length}): מה הם אומרים בעברית</summary>
+      ${ts.map(c => `<div class="gl"><span class="en">${esc(c.en)}</span><span class="he">${esc(c.he)}</span></div>`).join("")}</details>` : "";
+  }
+
   function question(){
     const q = run.qs[run.i];
     run.inLesson = false;
     run.cur = shuffle(q.options.map((o,idx)=>Object.assign({idx}, o))); run.answered = false;
-    const need = run.cur.filter(o=>o.ok).length; run.multi = need>1; run.sel = new Set();
+    run.need = run.cur.filter(o=>o.ok).length; run.multi = run.need > 1; run.sel = new Set();
     navCur = "play"; hud();
     const total = run.qs.length;
     const hpPct = (1 - run.correct/total)*100;
+    const hard = stubborn(q);
     $("#screen").innerHTML = `${runBar()}
       <div class="arena">
         <div class="boss" id="boss">🐲</div>
@@ -920,41 +1340,52 @@
         </div>
       </div>
       <div class="card">
+        ${hard ? `<div class="verdict no" style="margin:0 0 12px">🧱 שאלה עקשנית: טעית בה ${save.stats[q.id].seen - save.stats[q.id].right} פעמים. לפני שעונים, כדאי לפתוח את "חזרה על החומר".</div>` : ""}
         ${LES[q.lesson]?`<details class="review"><summary>📚 חזרה על החומר</summary>${lessonHTML(q.lesson)}</details>`:""}
-        <div class="qtopic">${esc(q.topic||"")}${q.sub?" · "+esc(q.sub):""}</div>
+        <div class="qtopic" dir="ltr" style="text-align:left">${esc(q.topic||"")}${q.sub?" · "+esc(q.sub):""}</div>
         <p class="qtext">${esc(q.q)}</p>
-        ${run.multi?`<div class="sub" style="margin:10px 0 0">☑️ בחרו ${need} תשובות ואז לחצו "בדוק תשובה"</div>`:""}
+        ${run.multi?`<div class="sub" style="margin:10px 0 0">☑️ בוחרים ${run.need} תשובות</div>`:""}
         <div class="opts" id="opts">
           ${run.cur.map((o,i)=>`
-            <button class="opt" data-i="${i}">
+            <button class="opt" data-i="${i}" aria-pressed="false">
               <span class="let">${"ABCDE"[i]}</span>
               <span class="body">${esc(o.t)}<div class="why">${o.ok?"✅ ":"❌ "}${esc(whyText(q,o))}</div></span>
             </button>`).join("")}
         </div>
-        <div id="after">${run.multi?`<div class="row"><button class="btn" id="check" disabled>בדוק תשובה ✔</button></div>`:""}</div>
-        <div class="kbd">מקשים: A–E לבחירה · Enter לבדיקה/להמשך · Esc ליציאה</div>
+        ${termsBox(q)}
+        <div id="after">
+          <div class="row checkrow">
+            <button class="btn" id="check" disabled>בדוק תשובה ✔</button>
+            <button class="btn alt" id="checkg" disabled title="התשובה תיבדק, והשאלה תחזור שוב בקרוב גם אם צדקת">🤔 ניחשתי, בדוק</button>
+          </div>
+          <div class="selhint" id="selhint">${run.multi ? `נבחרו 0 מתוך ${run.need}` : "בוחרים תשובה ואז בודקים. לא בטוחים? \"ניחשתי\" מחזיר את השאלה בקרוב, גם אם צדקתם."}</div>
+        </div>
+        <div class="kbd">מקשים: A–E לבחירה · Enter לבדיקה ולהמשך · Esc ליציאה</div>
       </div>`;
     document.querySelectorAll(".opt").forEach(b => b.onclick = () => pick(+b.dataset.i));
-    if(run.multi) $("#check").onclick = () => answer([...run.sel]);
+    $("#check").onclick = () => answer([...run.sel], false);
+    $("#checkg").onclick = () => answer([...run.sel], true);
     bindQuit();
     top();
   }
 
+  // בחירה בלבד. הבדיקה רק בלחיצה על "בדוק תשובה" (או Enter), כדי שלחיצה בטעות לא תיחשב כתשובה.
   function pick(i){
     if(run.answered) return;
-    if(!run.multi) return answer([i]);
-    const b = document.querySelectorAll(".opt")[i];
-    if(run.sel.has(i)){ run.sel.delete(i); b.classList.remove("sel"); }
-    else { run.sel.add(i); b.classList.add("sel"); }
-    $("#check").disabled = run.sel.size === 0;
+    if(!run.multi) run.sel = new Set([i]);
+    else if(run.sel.has(i)) run.sel.delete(i); else run.sel.add(i);
+    document.querySelectorAll(".opt").forEach((b, k) => { const on = run.sel.has(k); b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on); });
+    const ready = run.sel.size === (run.multi ? run.need : 1);
+    $("#check").disabled = $("#checkg").disabled = !ready;
+    if(run.multi) $("#selhint").textContent = `נבחרו ${run.sel.size} מתוך ${run.need}` + (run.sel.size > run.need ? ". יותר מדי: מבטלים בחירה אחת בלחיצה עליה." : "");
   }
 
-  function answer(sel){
+  function answer(sel, guess){
     if(run.answered || !sel.length) return; run.answered = true;
     const q = run.qs[run.i], chosenSet = new Set(sel), i = sel[0];
     const ok = run.cur.every((o,k) => !!o.ok === chosenSet.has(k));
-    const st = save.stats[q.id] || (save.stats[q.id] = {seen:0,right:0,last:null});
-    st.seen++; st.last = ok; if(ok) st.right++;
+    record(q.id, ok, guess);
+    run.answers++;
     const btns = [...document.querySelectorAll(".opt")];
     btns.forEach((b,k)=>{
       b.disabled = true; b.classList.add("show"); b.classList.remove("sel");
@@ -963,27 +1394,36 @@
       else b.classList.add("dim");
     });
     const boss = $("#boss");
+    let requeued = false;
     if(ok){
       run.correct++; run.streak++; run.best=Math.max(run.best,run.streak);
-      const gain = 10 + Math.min(run.streak-1,5)*2; run.xpGain += gain; save.xp += gain;
+      const gain = guess ? 5 : 10 + Math.min(run.streak-1,5)*2; run.xpGain += gain; save.xp += gain;
       boss.classList.add("hit");
-      $("#hp").style.width = (1-run.correct/run.qs.length)*100+"%";
+      $("#hp").style.width = Math.max(0, 1-run.correct/run.qs.length)*100+"%";
       floater("+"+gain+" XP","#ffc83d",btns[i]); beep([523,659,784]);
     } else {
-      run.streak = 0; run.hearts--; run.missed.push(q);
-      hud(); const h=$("#hearts"); if(h) h.classList.add("playershake");
-      floater("💔 -1","#ff5a6e",btns[i]); beep([300,220]);
+      run.streak = 0; if(isFinite(run.hearts)) run.hearts--; run.missed.push(q);
+      const h=$("#hearts"); if(h){ h.textContent = heartsHTML(); h.classList.remove("playershake"); void h.offsetWidth; h.classList.add("playershake"); }
+      floater(isFinite(run.hearts) ? "💔 -1" : "❌","#ff5a6e",btns[i]); beep([300,220]);
+      if(run.opts.requeue && !run.requeued.has(q.id)){ run.requeued.add(q.id); run.qs.push(q); requeued = true; }
     }
-    persist(); hud();
+    persist(); hud(); updRun();
+    const wrongPicked = run.cur.map((o, k) => ({o, k})).filter(x => chosenSet.has(x.k) && !x.o.ok);
+    const verdict = ok
+      ? `<div class="verdict ok">✅ נכון!${guess ? `<small>צדקת, אבל סימנת שניחשת, אז השאלה תחזור מחר בחזרה היומית כדי לוודא שהידע נשאר.</small>` : ""}</div>`
+      : `<div class="verdict no">❌ לא נכון. התשובה הנכונה מסומנת בירוק${run.multi ? " (ותשובה נכונה שלא בחרת, בצהוב)" : ""}.
+          ${wrongPicked.map(x => `<small>למה ${"ABCDE"[x.k]} לא נכונה: <span class="vwhy" data-k="${x.k}">${esc(whyText(q, x.o))}</span></small>`).join("")}
+          <small>${guess ? "ניחשת, וזה בסדר: עכשיו לומדים את זה." : "🎯 היית בטוח/ה בתשובה הזו. דווקא טעויות כאלה נזכרות הכי טוב אחרי שקוראים את ההסבר."}
+          ${requeued ? " נחזור לשאלה הזו בסוף הסבב," : ""} השאלה תחזור גם בחזרה היומית.</small></div>`;
     const last = run.i === run.qs.length-1 || run.hearts<=0;
-    $("#after").innerHTML = `
+    $("#after").innerHTML = `${verdict}
       <div class="tip"><b>💡 לזכור:</b> <span id="tiptxt">${esc(tipText(q))}</span>
         ${q.refs?`<div class="refs">${q.refs.map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener">🔗 ${esc(r.t)}</a>`).join("")}</div>`:""}
       </div>
       ${q.official?`<details class="official" open><summary>${q.origin==="course"?"📘 Explanation in English (based on the Anthropic course)":"📘 Official explanation (English)"}</summary><div class="otext">${esc(q.official)}</div></details>`:""}
       <div class="row"><button class="btn" id="next">${last?"לסיכום 🏁":"השאלה הבאה ➜"}</button></div>`;
     $("#next").onclick = next;
-    $("#next").scrollIntoView({behavior:"smooth",block:"nearest"});
+    $("#after").scrollIntoView({behavior:"smooth",block:"nearest"});
   }
 
   function next(){
@@ -992,25 +1432,27 @@
   }
 
   function end(again){ // again: מציגים שוב את הסיכום (חזרה אליו), בלי קונפטי וצליל
-    const won = run.hearts>0;
-    const answered = run.i+1;
-    const acc = Math.round(run.correct/answered*100);
+    const practice = !isFinite(run.hearts), won = run.hearts > 0;
+    const acc = run.answers ? Math.round(run.correct / run.answers * 100) : 0;
     run.done = true; lastRun = run; navCur = "play"; hud();
     if(!again){ if(won){ confetti(); beep([523,659,784,1047],.14); } else beep([260,220,180],.2); }
+    const missed = [...new Map(run.missed.map(q => [q.id, q])).values()];
+    const dueLeft = dueQs().length;
     $("#screen").innerHTML = `
-      <div class="arena">
+      ${practice ? "" : `<div class="arena">
         <div class="boss ${won?"die":""}" id="boss">${won?"🐲":"💀"}</div>
         <div class="hpwrap"><div class="hp"><i style="width:${won?0:(1-run.correct/run.qs.length)*100}%"></i></div></div>
-      </div>
-      <h1>${won?"🏆 ניצחון!":"💀 הפסדת בקרב"}</h1>
-      <p class="sub">${won?"המפלצת הובסה. כל הכבוד!":"נגמרו הלבבות. אפשר לחזור לחומר ולנסות שוב."}</p>
+      </div>`}
+      <h1>${practice ? `🏆 סיימת: ${esc(run.label)}` : won ? "🏆 ניצחון!" : "💀 הפסדת בקרב"}</h1>
+      <p class="sub">${practice ? (run.opts.kind === "review" ? (dueLeft ? `נשארו עוד ${dueLeft} שאלות לחזרה היום.` : "סיימת את כל החזרות של היום. מחר יחכו חדשות.") : "כל הכבוד על התרגול.")
+        : won ? "המפלצת הובסה. כל הכבוד!" : "נגמרו הלבבות. אפשר לחזור לחומר ולנסות שוב."}</p>
       <div class="card">
         <div class="row" style="margin-top:0">
-          <div class="stat"><b>${acc}%</b><span>דיוק</span></div>
+          <div class="stat"><b>${acc}%</b><span>דיוק (${run.correct} מתוך ${run.answers})</span></div>
           <div class="stat"><b>+${run.xpGain}</b><span>XP שנצברו</span></div>
           <div class="stat"><b>🔥 ${run.best}</b><span>רצף שיא</span></div>
         </div>
-        ${run.missed.length ? `<h3 style="margin:18px 0 0">שאלות לחזרה (לוחצים כדי לפתוח)</h3>`+run.missed.map((q,k)=>{
+        ${missed.length ? `<h3 style="margin:18px 0 0">שאלות לחזרה (לוחצים כדי לפתוח)</h3>`+missed.map((q,k)=>{
           const c=q.options.filter(o=>o.ok).map(o=>o.t).join(" | ");
           return `<details class="miss"><summary>${esc(firstLine(q.q))}</summary>
             <small>✅ ${esc(c)}</small>
@@ -1021,35 +1463,480 @@
               </div></div></details>`;
         }).join("") : `<p>אין טעויות בסבב הזה 👏</p>`}
         <div class="row">
-          ${run.missed.length ? `<button class="btn" id="retrymiss">🔁 תרגול הטעויות מהסבב (${run.missed.length})</button>` : ""}
-          <button class="btn ${run.missed.length ? "alt" : ""}" id="again">⚔️ סבב חדש</button>
-          <button class="btn alt" id="home">🏠 לנושאים</button>
+          ${missed.length ? `<button class="btn" id="retrymiss">🔁 תרגול הטעויות מהסבב (${missed.length})</button>` : ""}
+          ${run.opts.kind === "review" && dueLeft ? `<button class="btn ${missed.length ? "alt" : ""}" id="morerev">📅 עוד חזרה (${dueLeft})</button>`
+            : `<button class="btn ${missed.length ? "alt" : ""}" id="again">⚔️ סבב חדש</button>`}
+          <button class="btn alt" id="home">🏠 לבית</button>
         </div>
       </div>`;
-    const pool = run.pool, label = run.label, missed = run.missed;
-    $("#again").onclick = () => start(pool, label);
+    const pool = run.pool, label = run.label, opts = run.opts;
+    if($("#again")) $("#again").onclick = () => start(opts.kind === "review" ? reviewPool() : pool, label, opts);
+    if($("#morerev")) $("#morerev").onclick = startReview;
     $("#home").onclick = () => leaveRun(false);
-    if($("#retrymiss")) $("#retrymiss").onclick = () => start(missed, "טעויות מהסבב");
-    document.querySelectorAll("[data-retry]").forEach(b => b.onclick = () => { const q = missed[+b.dataset.retry]; start([q], "שאלה " + q.id); });
+    if($("#retrymiss")) $("#retrymiss").onclick = () => start(missed, "טעויות מהסבב", {noHearts:true, requeue:true});
+    document.querySelectorAll("[data-retry]").forEach(b => b.onclick = () => { const q = missed[+b.dataset.retry]; start([q], "שאלה " + q.id, {noHearts:true}); });
     document.querySelectorAll("[data-lesson-of]").forEach(b => b.onclick = () => go("lesson/" + missed[+b.dataset.lessonOf].lesson));
+    top();
+  }
+
+  /* ---------- practice exam (mock) ---------- */
+  // כמו המבחן האמיתי: מספר שאלות וזמן לפי exams.js, בלי משוב עד ההגשה, סימון 🚩 וחזרה לשאלות, ציון בסולם 100–1000.
+  // המצב נשמר במכשיר (לכל משתמש בנפרד), כך שרענון או מעבר אפליקציה בטלפון לא מוחקים מבחן באמצע. השעון לפי שעה מוחלטת.
+  const MOCK_DEF = {n:70, minutes:120, pass:720, weights:{}};
+  const mockCfg = () => Object.assign({}, MOCK_DEF, exam.mock || {});
+  const userPrefix = () => user ? `claude-cert-quest:${user.uid}:` : "claude-cert-quest:";
+  const mockKey = () => userPrefix() + exam.id + ":mock";
+  const mockHistKey = () => userPrefix() + exam.id + ":mockhist";
+  function mockLoad(){
+    const m = lsGet(mockKey());
+    return m && Array.isArray(m.ids) && m.ids.length && m.ids.every(id => QMAP[id]) ? m : null;
+  }
+  const mockSave = () => lsSet(mockKey(), mock);
+  const mockLeft = m => m.paused != null ? m.paused : Math.max(0, (m.deadline || 0) - Date.now());
+  const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60;
+    return (h ? h + ":" + String(mi).padStart(2, "0") : mi) + ":" + String(se).padStart(2, "0"); };
+  const stopMockTimer = () => { if(mockTimer){ clearInterval(mockTimer); mockTimer = null; } };
+  const okIdx = q => q.options.map((o, k) => o.ok ? k : -1).filter(k => k >= 0);
+  // חלוקת השאלות בין הנושאים לפי משקל התחום (שיטת השארית הגדולה), בלי לעבור את מספר השאלות שיש בכל נושא
+  function mockPlan(){
+    const cfg = mockCfg(), n = Math.min(cfg.n, QS.length);
+    const ws = TOPICS.map(t => ({t, w: cfg.weights[t] != null ? cfg.weights[t] : 10, avail: topicQs(t).length}));
+    const total = ws.reduce((s, x) => s + x.w, 0) || 1;
+    ws.forEach(x => { x.exact = n * x.w / total; x.k = Math.min(x.avail, Math.floor(x.exact)); });
+    let left = n - ws.reduce((s, x) => s + x.k, 0);
+    while(left > 0){
+      const c = ws.filter(x => x.k < x.avail).sort((a, b) => (b.exact - b.k) - (a.exact - a.k))[0];
+      if(!c) break; c.k++; left--;
+    }
+    return ws;
+  }
+  function mockNew(){
+    const cfg = mockCfg(), hist = lsGet(mockHistKey()) || [], lastIds = new Set((hist[0] && hist[0].ids) || []);
+    // עדיפות לשאלות שלא היו במבחן הקודם ושעוד לא ענית עליהן, כדי שהציון ישקף ידע ולא זיכרון של שאלות
+    const pickFor = (t, k) => topicQs(t).map(q => ({q, s: (lastIds.has(q.id) ? 2 : 0) + (save.stats[q.id] ? 1 : 0) + Math.random()}))
+      .sort((a, b) => a.s - b.s).slice(0, k).map(x => x.q);
+    const ids = shuffle(mockPlan().flatMap(p => pickFor(p.t, p.k))).map(q => q.id);
+    mock = {v:1, ids, opt:{}, ans:{}, flag:{}, i:0, deadline: Date.now() + cfg.minutes * 60000, paused:null, started: Date.now(), done:false};
+    ids.forEach(id => { mock.opt[id] = shuffle(QMAP[id].options.map((o, k) => k)); });
+    mockMapOpen = false; mockSave();
+  }
+  function mockScreen(){
+    run = null; navCur = "mock"; hud();
+    mock = mockLoad();
+    if(!mock) return mockIntro();
+    if(mock.done) return mockResults();
+    if(mock.paused == null && mockLeft(mock) <= 0) return mockSubmit(true);
+    if(mock.paused != null) return mockPaused();
+    mockQ();
+  }
+  function mockIntro(){
+    const cfg = mockCfg(), plan = mockPlan(), n = plan.reduce((s, x) => s + x.k, 0), hist = lsGet(mockHistKey()) || [];
+    const missing = Object.keys(cfg.weights).filter(t => !TOPICS.includes(t));
+    $("#screen").innerHTML = `
+      <h1>🎓 מבחן דמו</h1>
+      <p class="sub">סימולציה של המבחן האמיתי: לתרגל קצב, ריכוז וניהול זמן, ולגלות איפה עוד חסר.</p>
+      <div class="card">
+        <ul class="facts">
+          <li>📝 <b>${n} שאלות</b>, מחולקות לפי משקל כל תחום במבחן</li>
+          <li>⏱ <b>${cfg.minutes} דקות</b>. השעון ממשיך לרוץ גם כשיוצאים מהמסך. יש כפתור הפסקה.</li>
+          <li>🙈 אין משוב באמצע. את התשובות וההסברים רואים בסוף.</li>
+          <li>🚩 אפשר לסמן שאלה, לדלג ולחזור אליה, ולשנות תשובה עד ההגשה.</li>
+          <li>🎯 ציון בסולם 100–1000. עוברים מ-${cfg.pass}.</li>
+        </ul>
+        <details style="margin-top:10px"><summary style="cursor:pointer">📊 איך מחולקות השאלות</summary>
+          ${plan.map(x => `<div class="trow"><span class="tn2">${esc(x.t)}<small>${cfg.weights[x.t] != null ? cfg.weights[x.t] + "% מהמבחן" : ""}</small></span><span></span><b>${x.k}</b></div>`).join("")}
+          ${missing.length ? `<p class="lnote">ℹ️ למבחן יש גם תחום ${missing.map(bdi).join(", ")}, ועוד אין לו נושא נפרד במשחק. השאלות שלו מתחלקות בין שאר התחומים.</p>` : ""}
+        </details>
+        <div class="row"><button class="btn" id="mstart">▶ להתחיל את המבחן</button></div>
+      </div>
+      ${hist.length ? `<div class="card"><b>📜 המבחנים הקודמים שלך</b>
+        ${hist.slice(0, 8).map(h => `<div class="trow"><span>${new Date(h.date).toLocaleDateString("he-IL")} · ${h.correct}/${h.total} נכון</span><span></span><b style="color:${h.pass ? "var(--good)" : "var(--gold)"}">${h.score}</b></div>`).join("")}
+      </div>` : ""}`;
+    $("#mstart").onclick = () => { mockNew(); mockQ(); };
+    top();
+  }
+  const mockAnswered = () => mock.ids.filter(id => (mock.ans[id] || []).length).length;
+  function mockQ(){
+    const id = mock.ids[mock.i], q = QMAP[id], order = mock.opt[id], need = okIdx(q).length, mine = mock.ans[id] || [];
+    const n = mock.ids.length, flagged = Object.keys(mock.flag).filter(k => mock.flag[k]).length;
+    $("#screen").innerHTML = `
+      <div class="mockbar">
+        <span class="mtime" id="mtime" role="timer" aria-label="זמן שנשאר">⏱ ${clock(mockLeft(mock))}</span>
+        <span>שאלה <b>${mock.i + 1}</b> מתוך ${n}</span>
+        <span class="sub" style="margin:0">נענו ${mockAnswered()}</span>
+        <span class="sp"></span>
+        <button class="btn sm alt" id="mpause" type="button">⏸ הפסקה</button>
+      </div>
+      <div class="card">
+        <p class="qtext">${esc(q.q)}</p>
+        ${need > 1 ? `<div class="sub" style="margin:10px 0 0">☑️ בוחרים ${need} תשובות · <span id="mcnt">נבחרו ${mine.length}</span></div>` : ""}
+        <div class="opts">${order.map((k, pos) => `<button class="opt ${mine.includes(k) ? "sel" : ""}" data-k="${k}" aria-pressed="${mine.includes(k)}"><span class="let">${"ABCDE"[pos]}</span><span class="body">${esc(q.options[k].t)}</span></button>`).join("")}</div>
+        <div class="row mnav">
+          <button class="btn sm alt" id="mprev" type="button" ${mock.i ? "" : "disabled"}>→ הקודמת</button>
+          <button class="btn sm alt ${mock.flag[id] ? "on" : ""}" id="mflag" type="button" aria-pressed="${!!mock.flag[id]}">🚩 ${mock.flag[id] ? "מסומנת" : "לסמן לחזרה"}</button>
+          <button class="btn sm" id="mnext" type="button">${mock.i < n - 1 ? "הבאה ←" : "לסיכום ולהגשה"}</button>
+        </div>
+        <div class="kbd">A–E לבחירה · Enter לשאלה הבאה</div>
+      </div>
+      <details class="card" id="mmap" ${mockMapOpen ? "open" : ""}><summary style="cursor:pointer">🗺️ מפת השאלות · נענו ${mockAnswered()} מתוך ${n}${flagged ? ` · 🚩 ${flagged}` : ""}</summary>
+        <div class="qgrid">${mock.ids.map((x, k) => `<button type="button" data-j="${k}" class="${(mock.ans[x] || []).length ? "a" : ""} ${mock.flag[x] ? "f" : ""} ${k === mock.i ? "cur" : ""}" aria-label="שאלה ${k + 1}">${k + 1}</button>`).join("")}</div>
+        <p class="lnote">סגול = נענתה · 🚩 = מסומנת לחזרה · מסגרת צהובה = השאלה הנוכחית</p>
+      </details>
+      <div class="row"><button class="btn alt" id="msubmit" type="button">🏁 סיום והגשה</button></div>`;
+    document.querySelectorAll(".opt[data-k]").forEach(b => b.onclick = () => mockPick(+b.dataset.k));
+    $("#mprev").onclick = () => { mock.i--; mockSave(); mockQ(); };
+    $("#mnext").onclick = () => { if(mock.i < n - 1){ mock.i++; mockSave(); mockQ(); } else { mockMapOpen = true; mockQ(); $("#mmap").scrollIntoView({behavior:"smooth", block:"start"}); } };
+    $("#mflag").onclick = () => { mock.flag[id] = !mock.flag[id]; mockSave(); mockQ(); };
+    $("#mpause").onclick = () => { mock.paused = mockLeft(mock); mock.deadline = null; mockSave(); stopMockTimer(); mockPaused(); };
+    $("#mmap").ontoggle = () => { mockMapOpen = $("#mmap").open; };
+    document.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { mock.i = +b.dataset.j; mockSave(); mockQ(); top(); });
+    $("#msubmit").onclick = () => {
+      const un = n - mockAnswered();
+      const fl = mock.ids.filter(x => mock.flag[x]).length;
+      if(!confirm(`להגיש את המבחן?${un ? `\n${un} שאלות בלי תשובה (ייחשבו כטעות).` : ""}${fl ? `\n${fl} שאלות מסומנות לחזרה.` : ""}`)) return;
+      mockSubmit(false);
+    };
+    stopMockTimer();
+    mockTimer = setInterval(() => {
+      const el = $("#mtime");
+      if(!el || !mock || mock.done){ stopMockTimer(); return; }
+      const left = mockLeft(mock);
+      el.textContent = "⏱ " + clock(left);
+      el.classList.toggle("low", left < 5 * 60000);
+      if(left <= 0) mockSubmit(true);
+    }, 1000);
+  }
+  function mockPick(k){
+    const id = mock.ids[mock.i], q = QMAP[id], need = okIdx(q).length;
+    let a = mock.ans[id] || [];
+    if(need === 1) a = [k];
+    else a = a.includes(k) ? a.filter(x => x !== k) : [...a, k];
+    mock.ans[id] = a; mockSave();
+    document.querySelectorAll(".opt[data-k]").forEach(b => { const on = a.includes(+b.dataset.k); b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on); });
+    const c = $("#mcnt"); if(c) c.textContent = `נבחרו ${a.length}` + (a.length > need ? " · יותר מדי" : "");
+    const g = document.querySelector(`[data-j="${mock.i}"]`); if(g) g.classList.toggle("a", a.length > 0);
+  }
+  function mockPaused(){
+    $("#screen").innerHTML = `
+      <h1>⏸ המבחן בהפסקה</h1>
+      <div class="card"><p class="dmsg">השעון עצר. נשארו <b>${clock(mockLeft(mock))}</b>, וענית על ${mockAnswered()} מתוך ${mock.ids.length} שאלות.</p>
+        <p class="sub">השאלות מוסתרות בזמן ההפסקה. במבחן האמיתי אין הפסקות, אז כדאי לנסות לפחות פעם אחת לעבור את כל המבחן ברצף.</p>
+        <div class="row"><button class="btn" id="mres">▶ להמשיך</button></div></div>`;
+    $("#mres").onclick = () => { mock.deadline = Date.now() + mock.paused; mock.paused = null; mockSave(); mockQ(); };
+    top();
+  }
+  function mockSubmit(timeUp){
+    stopMockTimer();
+    const cfg = mockCfg(), byT = {}, okMap = {};
+    let correct = 0;
+    const used = cfg.minutes * 60000 - mockLeft(mock);
+    mock.ids.forEach(id => {
+      const q = QMAP[id], a = mock.ans[id] || [], need = okIdx(q);
+      const ok = a.length === need.length && need.every(k => a.includes(k));
+      okMap[id] = ok;
+      (byT[q.topic] = byT[q.topic] || [0, 0])[1]++;
+      if(ok){ correct++; byT[q.topic][0]++; }
+      if(a.length) record(id, ok, false);
+    });
+    save.xp += correct * 5; persist();
+    const total = mock.ids.length, score = Math.round(100 + 900 * correct / total);
+    mock.done = true;
+    mock.result = {correct, total, score, pass: score >= cfg.pass, byT, okMap, used: Math.max(0, used), date: Date.now(), timeUp: !!timeUp};
+    mockSave();
+    const hist = lsGet(mockHistKey()) || [];
+    hist.unshift({date: mock.result.date, score, correct, total, pass: mock.result.pass, ids: mock.ids});
+    lsSet(mockHistKey(), hist.slice(0, 20));
+    mockFilter = "all";
+    if(navCur === "mock" && /\/mock$/.test(decodeURIComponent(location.hash))){ hud(); mockResults(); }
+    if(mock.result.pass && !timeUp){ confetti(); beep([523,659,784,1047],.14); }
+  }
+  function mockResults(){
+    const r = mock.result, cfg = mockCfg(), passPos = (cfg.pass - 100) / 9;
+    const rows = Object.entries(r.byT).map(([t, [c, n]]) => ({t, c, n, p: Math.round(c / n * 100), i: TOPICS.indexOf(t)})).sort((a, b) => a.p - b.p);
+    const wrongIds = mock.ids.filter(id => !r.okMap[id]);
+    const cnt = {all: mock.ids.length, wrong: wrongIds.length, flag: mock.ids.filter(id => mock.flag[id]).length, skip: mock.ids.filter(id => !(mock.ans[id] || []).length).length};
+    $("#screen").innerHTML = `
+      <h1>${r.pass ? "🏆 עברת את מבחן הדמו!" : "📊 תוצאות מבחן הדמו"}</h1>
+      ${r.timeUp ? `<p class="sub">⏱ הזמן נגמר, והמבחן הוגש לבד עם התשובות שסימנת.</p>` : ""}
+      <div class="card">
+        <div class="score ${r.pass ? "pass" : "fail"}">${r.score}<small>/ 1000</small></div>
+        <div class="tbar scale"><i style="width:${(r.score - 100) / 9}%"></i><span class="pm" style="inset-inline-start:${passPos}%"><span>${cfg.pass}</span></span></div>
+        <p style="margin-top:22px"><b>${r.pass ? `✅ מעל ציון המעבר (${cfg.pass})` : `עוד ${cfg.pass - r.score} נקודות לציון המעבר (${cfg.pass})`}</b></p>
+        <p class="sub" style="margin:0">ענית נכון על ${r.correct} מתוך ${r.total} (${Math.round(r.correct / r.total * 100)}%) · זמן: ${clock(r.used)}</p>
+        <p class="lnote">ℹ️ הציון כאן הוא הערכה: המרה ישרה של אחוז התשובות הנכונות לסולם 100–1000. במבחן האמיתי 10 מתוך 70 השאלות לא נספרות, והציון עובר שקלול שלא מפורסם. מה שחשוב הוא המגמה לאורך כמה מבחנים.</p>
+      </div>
+      <div class="card"><b>📊 לפי תחום</b> <span class="sub">(מהחלש לחזק, כמו בדוח הציונים של המבחן)</span>
+        ${rows.map(x => `<div class="trow"><span class="tn2">${esc(x.t)}<small>${x.c} מתוך ${x.n} נכון</small></span>
+          <span class="tbar"><i style="width:${x.p}%"></i></span><b>${x.p}%</b></div>`).join("")}
+      </div>
+      <div class="card"><b>🔎 סקירת התשובות</b>
+        <div class="filters" id="mf">${[["all", "הכל"], ["wrong", "❌ טעויות"], ["flag", "🚩 מסומנות"], ["skip", "⚪ בלי תשובה"]].map(([f, l]) =>
+          `<button type="button" class="pill ${mockFilter === f ? "on" : ""}" data-mf="${f}">${l} <small>(${cnt[f]})</small></button>`).join("")}</div>
+        <div id="mrev"></div>
+      </div>
+      <div class="row">
+        ${wrongIds.length ? `<button class="btn" id="mwrong">🔁 לתרגל את הטעויות (${wrongIds.length})</button>` : ""}
+        <button class="btn alt" id="mnew">🎓 מבחן חדש</button>
+        <button class="btn alt" id="mhome">🏠 לבית</button>
+      </div>`;
+    const draw = () => {
+      const ids = mock.ids.filter(id => mockFilter === "all" || (mockFilter === "wrong" && !r.okMap[id]) || (mockFilter === "flag" && mock.flag[id]) || (mockFilter === "skip" && !(mock.ans[id] || []).length));
+      $("#mrev").innerHTML = ids.length ? ids.map(id => {
+        const q = QMAP[id], a = mock.ans[id] || [], k0 = mock.ids.indexOf(id);
+        return `<details class="rv" data-rv="${esc(id)}"><summary>${r.okMap[id] ? "✅" : a.length ? "❌" : "⚪"}${mock.flag[id] ? " 🚩" : ""} ${k0 + 1}. ${esc(firstLine(q.q))}</summary></details>`;
+      }).join("") : `<p class="sub">אין שאלות כאלה.</p>`;
+      // התוכן של כל שאלה נבנה רק כשפותחים אותה (70 שאלות עם הסברים זה הרבה טקסט לטלפון)
+      document.querySelectorAll("details.rv").forEach(d => d.ontoggle = () => {
+        if(!d.open || d.dataset.built) return; d.dataset.built = 1;
+        const id = d.dataset.rv, q = QMAP[id], a = mock.ans[id] || [];
+        d.insertAdjacentHTML("beforeend", `<p class="qtext">${esc(q.q)}</p>
+          ${mock.opt[id].map((k, pos) => { const o = q.options[k], mineK = a.includes(k);
+            return `<div class="opt show ${o.ok ? (mineK || okIdx(q).length === 1 ? "correct" : "missed") : mineK ? "wrong" : "dim"}"><span class="let">${"ABCDE"[pos]}</span>
+              <span class="body">${esc(o.t)}${mineK ? ` <b>(בחרת)</b>` : ""}<div class="why">${o.ok ? "✅ " : "❌ "}${esc(whyText(q, Object.assign({idx:k}, o)))}</div></span></div>`; }).join("")}
+          <div class="tip"><b>💡 לזכור:</b> ${esc(tipText(q))}</div>
+          <div class="row">${LES[q.lesson] ? `<button class="btn sm alt" data-ml="${esc(q.lesson)}">📖 לקטע הלימוד</button>` : ""}
+            <button class="btn sm alt" data-mq="${esc(id)}">⚔️ לענות שוב</button></div>`);
+        const l = d.querySelector("[data-ml]"); if(l) l.onclick = () => go("lesson/" + l.dataset.ml);
+        d.querySelector("[data-mq]").onclick = () => start([q], "שאלה " + id, {noHearts:true});
+      });
+    };
+    document.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => { mockFilter = b.dataset.mf; document.querySelectorAll("[data-mf]").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+    draw();
+    if($("#mwrong")) $("#mwrong").onclick = () => start(wrongIds.map(id => QMAP[id]), "טעויות ממבחן הדמו", {noHearts:true, requeue:true, mix:true});
+    $("#mnew").onclick = () => { mock = null; try{ localStorage.removeItem(mockKey()); }catch(e){} mockIntro(); };
+    $("#mhome").onclick = () => go("");
+    top();
+  }
+
+  /* ---------- flashcards: glossary terms ---------- */
+  // כרטיס = מונח מהמילון של קטעי הלימוד. מנסים להיזכר, הופכים, ומדרגים בכנות. אותה חזרה במרווחים כמו בשאלות.
+  function cardsScreen(){
+    run = null; navCur = ""; hud();
+    const dk = deck();
+    if(cards && cards.list.length) return cards.i < cards.list.length ? cardView() : cardsEnd();
+    const due = dk.filter(c => isDue(c.k)), fresh = dk.filter(c => !save.stats[c.k]);
+    const dir = save.cardDir || "en";
+    $("#screen").innerHTML = `
+      <div class="crumbs"><button class="linkbtn" id="crumbhome">🏠 בית</button> › כרטיסיות מונחים</div>
+      <h1>🃏 כרטיסיות מונחים</h1>
+      <p class="sub">${dk.length} מונחים מקטעי הלימוד. במבחן הכל באנגלית, אז כדאי שהמונחים יהיו מוכרים. מנסים להיזכר לפני שהופכים, ומסמנים בכנות אם ידעת.</p>
+      <div class="card">
+        <div class="row" style="margin-top:0">
+          <div class="stat"><b>${due.length}</b><span>לחזרה היום</span></div>
+          <div class="stat"><b>${fresh.length}</b><span>עוד לא תרגלת</span></div>
+          <div class="stat"><b>${dk.filter(c => (save.stats[c.k] || {}).box >= 3).length}</b><span>בשליטה</span></div>
+        </div>
+        <p style="margin:16px 0 6px"><b>כיוון:</b></p>
+        <div class="filters" style="margin-top:0">
+          <button type="button" class="pill ${dir === "en" ? "on" : ""}" data-dir="en">אנגלית ← עברית</button>
+          <button type="button" class="pill ${dir === "he" ? "on" : ""}" data-dir="he">עברית ← אנגלית</button>
+        </div>
+        <div class="row"><button class="btn" id="cgo">▶ להתחיל (${Math.min(15, dk.length)} כרטיסים)</button></div>
+      </div>`;
+    $("#crumbhome").onclick = () => go("");
+    document.querySelectorAll("[data-dir]").forEach(b => b.onclick = () => { save.cardDir = b.dataset.dir; persist(); cardsScreen(); });
+    $("#cgo").onclick = () => {
+      const pick = [...due.sort((a, b) => dueOf(a.k) - dueOf(b.k)), ...shuffle(fresh)].slice(0, 15);
+      const list = pick.length >= 15 ? pick : [...pick, ...shuffle(dk.filter(c => !pick.includes(c))).slice(0, 15 - pick.length)];
+      cards = {list: shuffle(list), i:0, flipped:false, right:0, dir: save.cardDir || "en"};
+      cardView();
+    };
+    top();
+  }
+  function cardView(){
+    const c = cards.list[cards.i], en = cards.dir === "en";
+    const front = en ? `<span class="fen">${esc(c.en)}</span>` : `<span class="fhe">${esc(c.he)}</span>`;
+    const back = en ? `<span class="fhe">${esc(c.he)}</span>` : `<span class="fen">${esc(c.en)}</span>`;
+    $("#screen").innerHTML = `
+      <div class="barline"><button class="btn sm alt" id="cquit">✖ יציאה</button><span>כרטיס ${cards.i + 1} מתוך ${cards.list.length}</span><span>✅ ${cards.right}</span></div>
+      <button class="flash" id="flash" type="button" aria-live="polite">${front}${cards.flipped ? back : `<span class="fhint">מנסים להיזכר, ואז לוחצים כדי להפוך</span>`}</button>
+      ${cards.flipped ? `<div class="row"><button class="btn" id="cyes">✅ ידעתי</button><button class="btn alt" id="cno">❌ עוד לא</button></div>
+        <p class="sub" style="margin-top:10px">מתוך: <button class="linkbtn" id="cles">${esc(lessonView(c.lesson).title)}</button></p>` : ""}
+      <div class="kbd">רווח להפוך · 1 ידעתי · 2 עוד לא</div>`;
+    $("#flash").onclick = () => { if(!cards.flipped){ cards.flipped = true; cardView(); } };
+    $("#cquit").onclick = () => { cards = null; cardsScreen(); };
+    if(cards.flipped){
+      $("#cyes").onclick = () => cardRate(true);
+      $("#cno").onclick = () => cardRate(false);
+      $("#cles").onclick = () => go("lesson/" + c.lesson);
+    }
+  }
+  function cardRate(ok){
+    const c = cards.list[cards.i];
+    record(c.k, ok, false);
+    if(ok){ cards.right++; save.xp += 2; }
+    persist();
+    cards.i++; cards.flipped = false;
+    cards.i < cards.list.length ? cardView() : cardsEnd();
+  }
+  function cardsEnd(){
+    $("#screen").innerHTML = `<h1>🃏 סיימת ${cards.list.length} כרטיסים</h1>
+      <div class="card"><p class="dmsg">ידעת <b>${cards.right}</b> מתוך ${cards.list.length}. מונח שלא ידעת יחזור כבר היום, ומונח שידעת יחזור בעוד כמה ימים.</p>
+        <div class="row"><button class="btn" id="cagain">🃏 עוד 15</button><button class="btn alt" id="chome">🏠 לבית</button></div></div>`;
+    $("#cagain").onclick = () => { cards = null; cardsScreen(); };
+    $("#chome").onclick = () => { cards = null; go(""); };
+    top();
+  }
+
+  /* ---------- summary sheet ---------- */
+  function sheet(){
+    run = null; navCur = ""; hud();
+    $("#screen").innerHTML = `
+      <div class="crumbs noprint"><button class="linkbtn" id="crumbhome">🏠 בית</button> › דף סיכום</div>
+      <h1>📄 דף סיכום</h1>
+      <p class="sub noprint">שורת ה"לזכור" של כל קטע לימוד, לפי נושא. לקריאה מהירה לפני המבחן. <button class="linkbtn" id="prt">🖨️ הדפסה או שמירה כ-PDF</button></p>
+      <label class="toggle noprint"><input type="checkbox" id="shtraps"> להציג גם את המלכודות של כל קטע</label>
+      <div id="shbody"></div>`;
+    const draw = () => {
+      const tr = $("#shtraps").checked;
+      $("#shbody").innerHTML = TOPICS.map(t => {
+        const ls = lessonOrder().filter(o => o.topic === t);
+        return ls.length ? `<h3 class="grp">${esc(t)}</h3>${ls.map(o => { const l = lessonView(o.id);
+          return `<div class="sl"><b>${LES[o.id].emoji || "📚"} ${esc(l.title)}</b><div>💡 ${fmt(l.remember || "")}</div>${tr && LES[o.id].traps ? trapsHTML(LES[o.id].traps) : ""}</div>`; }).join("")}` : "";
+      }).join("");
+    };
+    $("#shtraps").onchange = draw; draw();
+    $("#crumbhome").onclick = () => go("");
+    $("#prt").onclick = () => window.print();
+    top();
+  }
+
+  /* ---------- admin: allowed users ---------- */
+  // רק המנהל (המייל שקבוע ב-firestore.rules) רואה את המסך הזה. רשימת המורשים נשמרת ב-Firestore: allowed/{email} = {name, added}.
+  // יצירת החשבון נעשית דרך מופע Firebase נפרד, כדי שהמנהל לא יתנתק. אם ההרשמה כבויה בפרויקט, מקבלים הוראות ליצור את החשבון בקונסול.
+  const CONSOLE_USERS = () => `https://console.firebase.google.com/project/${encodeURIComponent((window.FIREBASE_CONFIG || {}).projectId || "")}/authentication/users`;
+  function helperAuth(){
+    if(fb.sec) return fb.sec;
+    const app = fb.appM.initializeApp(fb.cfg, "admin-helper");
+    const auth = fb.A.initializeAuth(app, {persistence: fb.A.inMemoryPersistence});
+    if(EMU) fb.A.connectAuthEmulator(auth, "http://127.0.0.1:9099", {disableWarnings:true});
+    return fb.sec = auth;
+  }
+  async function createAccount(email){
+    const sec = helperAuth(), pw = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
+    try{ await fb.A.createUserWithEmailAndPassword(sec, email, pw); try{ await fb.A.signOut(sec); }catch(e){} return "created"; }
+    catch(e){
+      const c = (e && e.code) || "";
+      if(/email-already-in-use/.test(c)) return "exists";
+      if(/admin-restricted-operation|operation-not-allowed/.test(c)) return "restricted";
+      throw e;
+    }
+  }
+  async function adminScreen(){
+    flushSync(); ++loadSeq; run = null; exam = null; navCur = null; hud();
+    if(!fb || !user){ $("#screen").innerHTML = `<h1>🛡️ ניהול משתמשים</h1><p class="sub">צריך להתחבר לחשבון כדי לנהל משתמשים.</p>`; return; }
+    $("#screen").innerHTML = `
+      <div class="crumbs"><button class="linkbtn" id="aback">🎓 חזרה למשחק</button></div>
+      <h1>🛡️ ניהול משתמשים</h1>
+      <p class="sub">רק מי שברשימה יכול להיכנס, לפתוח את התוכן ולשמור התקדמות. לכל משתמש היסטוריה משלו, ואף אחד לא רואה את ההתקדמות של אחרים.</p>
+      <form class="card" id="addf" autocomplete="off">
+        <b>➕ הוספת משתמש</b>
+        <label class="lbl" for="aem" style="margin-top:12px">מייל</label>
+        <input class="field" id="aem" type="email" dir="ltr" inputmode="email" autocomplete="off">
+        <label class="lbl" for="anm">שם (לא חובה)</label>
+        <input class="field" id="anm" type="text" maxlength="80" autocomplete="off">
+        <div class="row" style="margin-top:0"><button class="btn" id="aadd">➕ הוספה ושליחת הזמנה</button></div>
+        <p class="dmsg" id="amsg" role="status"></p>
+      </form>
+      <div class="card"><b>👥 משתמשים ברשימה</b><div id="alist"><p class="sub">טוען…</p></div></div>
+      <details class="card"><summary style="cursor:pointer"><b>איך זה עובד</b></summary>
+        <ul class="facts" style="line-height:1.8">
+          <li>הוספה שומרת את המייל ברשימת המורשים, יוצרת חשבון, ושולחת למייל הזה קישור לבחירת סיסמה.</li>
+          <li>אם ההרשמה כבויה בפרויקט Firebase, המסך יסביר איך ליצור את החשבון פעם אחת בקונסול. אחר כך שולחים את הקישור מכאן.</li>
+          <li>הסרה מהרשימה חוסמת מיד את הגישה לתוכן ולשמירה. החשבון עצמו נשאר ב-Firebase, ואפשר להשבית אותו שם.</li>
+          <li>המנהל מוגדר בכללי האבטחה ולא ברשימה הזו, ולכן אי אפשר להסיר אותו בטעות.</li>
+        </ul></details>`;
+    $("#aback").onclick = () => { location.hash = ""; };
+    const say = (t, bad) => { const m = $("#amsg"); m.textContent = t; m.style.color = bad ? "var(--bad)" : ""; };
+    const invite = async email => { await fb.A.sendPasswordResetEmail(fb.auth, email); };
+    async function refresh(){
+      const el = $("#alist");
+      try{
+        const snap = await fb.F.getDocs(fb.F.collection(fb.db, "allowed")), rows = [];
+        snap.forEach(d => rows.push(Object.assign({email: d.id}, d.data())));
+        rows.sort((a, b) => ((a.added && a.added.seconds) || 0) - ((b.added && b.added.seconds) || 0));
+        el.innerHTML = `<div class="urow"><span>👑 <b>${bdi(user.email || "")}</b><small>מנהל · קבוע בכללי האבטחה</small></span></div>` +
+          (rows.length ? rows.map(r => `<div class="urow"><span><b>${esc(r.name || r.email)}</b>${r.name ? `<small dir="ltr" style="text-align:right">${esc(r.email)}</small>` : ""}
+            <small>${r.added && r.added.toDate ? "נוסף ב-" + r.added.toDate().toLocaleDateString("he-IL") : ""}</small></span>
+            <button class="btn sm alt" type="button" data-inv="${esc(r.email)}">📧 שליחת קישור לסיסמה</button>
+            <button class="btn sm alt" type="button" data-del="${esc(r.email)}">🗑 הסרה</button></div>`).join("")
+            : `<p class="sub">עוד אין משתמשים נוספים.</p>`);
+        el.querySelectorAll("[data-inv]").forEach(b => b.onclick = async () => {
+          b.disabled = true;
+          try{ await invite(b.dataset.inv); say(`📧 נשלח קישור לבחירת סיסמה אל ${b.dataset.inv}. אם לא הגיע, כדאי לבדוק בספאם.`); }
+          catch(e){ say(/user-not-found/.test(e.code || "") ? `ל-${b.dataset.inv} עוד אין חשבון. צריך ליצור אותו קודם (ראו למטה).` : "השליחה נכשלה (" + (e.code || e.message) + ").", true); }
+          b.disabled = false;
+        });
+        el.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+          if(!confirm(`להסיר את ${b.dataset.del} מהרשימה?\nהגישה לתוכן ולשמירת התקדמות תיחסם מיד. החשבון ב-Firebase נשאר, ואפשר להשבית אותו בקונסול.`)) return;
+          try{ await fb.F.deleteDoc(fb.F.doc(fb.db, "allowed", b.dataset.del)); say(`🗑 ${b.dataset.del} הוסר מהרשימה.`); refresh(); }
+          catch(e){ say("ההסרה נכשלה (" + (e.code || e.message) + ").", true); }
+        });
+      }catch(e){
+        el.innerHTML = `<p class="dmsg">${e && e.code === "permission-denied"
+          ? "השרת לא מרשה לקרוא את רשימת המשתמשים. או שהחשבון הזה אינו המנהל, או שכללי האבטחה החדשים עוד לא פורסמו ב-Firebase (Firestore Database ← Rules ← Publish)."
+          : "לא הצלחתי לטעון את הרשימה (" + esc((e && (e.code || e.message)) || "") + ")."}</p>`;
+      }
+    }
+    $("#addf").onsubmit = async e => {
+      e.preventDefault();
+      const email = $("#aem").value.trim().toLowerCase(), name = $("#anm").value.trim().slice(0, 80);
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("כתובת המייל לא נראית תקינה.", true);
+      $("#aadd").disabled = true; say("מוסיף…");
+      try{
+        await fb.F.setDoc(fb.F.doc(fb.db, "allowed", email), {name, added: fb.F.serverTimestamp()});
+      }catch(err){
+        $("#aadd").disabled = false;
+        return say(err && err.code === "permission-denied" ? "השרת לא מרשה להוסיף. כנראה שכללי האבטחה החדשים עוד לא פורסמו ב-Firebase." : "ההוספה נכשלה (" + (err.code || err.message) + ").", true);
+      }
+      let how;
+      try{ how = await createAccount(email); }catch(err){ how = "fail:" + (err.code || err.message); }
+      try{
+        if(how === "created" || how === "exists"){
+          await invite(email);
+          say(how === "created" ? `✅ ${email} נוסף לרשימה, ונשלח מייל עם קישור לבחירת סיסמה. אחרי שבוחרים סיסמה אפשר להיכנס.`
+            : `✅ ${email} נוסף לרשימה. כבר היה חשבון עם המייל הזה, אז נשלח קישור לבחירת סיסמה חדשה.`);
+        } else if(how === "restricted"){
+          $("#amsg").innerHTML = `✅ ${esc(email)} נוסף לרשימה. ההרשמה דרך האתר כבויה בפרויקט, אז צריך ליצור חשבון למייל הזה פעם אחת:
+            <a href="${CONSOLE_USERS()}" target="_blank" rel="noopener">Firebase ← Authentication ← Users</a> ← Add user (המייל וסיסמה זמנית כלשהי).
+            אחר כך לוחצים כאן, ליד המייל ברשימה, על "שליחת קישור לסיסמה".`;
+        } else say(`✅ ${email} נוסף לרשימה, אבל יצירת החשבון נכשלה (${how.slice(5)}). אפשר ליצור אותו בקונסול של Firebase.`, true);
+      }catch(err){ say(`✅ ${email} נוסף לרשימה, אבל שליחת המייל נכשלה (${err.code || err.message}).`, true); }
+      $("#aadd").disabled = false; $("#aem").value = ""; $("#anm").value = "";
+      refresh();
+    };
+    refresh();
     top();
   }
 
   /* ---------- keyboard ---------- */
   document.addEventListener("keydown", e => {
-    if(!run) return;
+    if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if($("#dlg").open || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if(!run){
+      if(navCur === "mock" && mock && !mock.done && $("#mtime")){
+        if(k.length === 1 && "abcde".includes(k)){ const b = document.querySelectorAll(".opt[data-k]")["abcde".indexOf(k)]; if(b){ e.preventDefault(); b.click(); } }
+        else if(e.key === "Enter"){ const n = $("#mnext"); if(n){ e.preventDefault(); n.click(); } }
+      } else if(cards && $("#flash")){
+        if(e.key === " " || e.key === "Enter"){ if(!cards.flipped){ e.preventDefault(); $("#flash").click(); } }
+        else if(k === "1" && $("#cyes")){ e.preventDefault(); $("#cyes").click(); }
+        else if(k === "2" && $("#cno")){ e.preventDefault(); $("#cno").click(); }
+      }
+      return;
+    }
     if(e.key === "Escape"){ if(!run.done) leaveRun(true); return; }
     if(run.done) return;
     if(run.inLesson){
       if(e.key==="Enter"){ const b=$("#toq"); if(b){ e.preventDefault(); b.click(); } }
       return;
     }
-    const k = e.key.toLowerCase();
-    if(!run.answered && "abcde".includes(k) && k.length===1){
-      const i = "abcde".indexOf(k); if(i < run.cur.length) pick(i);
-    } else if(!run.answered && "12345".includes(k) && k.length===1){
-      const i = +k-1; if(i < run.cur.length) pick(i);
-    } else if(!run.answered && run.multi && e.key==="Enter"){
+    if(!run.answered && k.length===1 && "abcde".includes(k)){
+      const i = "abcde".indexOf(k); if(i < run.cur.length){ e.preventDefault(); pick(i); }
+    } else if(!run.answered && k.length===1 && "12345".includes(k)){
+      const i = +k-1; if(i < run.cur.length){ e.preventDefault(); pick(i); }
+    } else if(!run.answered && e.key==="Enter"){
+      e.preventDefault();
       const c = $("#check"); if(c && !c.disabled) c.click();
     } else if(run.answered && (e.key==="Enter"||e.key===" ")){
       const n = $("#next"); if(n){ e.preventDefault(); n.click(); }
