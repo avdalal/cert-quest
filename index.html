@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Cert Quest</title>
+<meta name="claude:search" content="A Hebrew study game for Claude certification exams. Pick an exam and a topic, read a short lesson, then answer practice questions in a boss-fight quiz with hearts, XP and an explanation for every option. Dark purple game look, with a simple-Hebrew mode and English exam terms.">
+<style>.tn small{color:var(--muted);font-weight:400}
+  #pw{width:100%;padding:12px 14px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text)}
+  #pw:focus{outline:2px solid var(--accent);outline-offset:2px}</style>
+<style>
+  :root{
+    --bg1:#0f1226; --bg2:#1b1040; --card:#1c2040; --card2:#252a52;
+    --text:#eef0ff; --muted:#9aa0c8; --good:#2ecc71; --bad:#ff5a6e;
+    --accent:#7c5cff; --gold:#ffc83d; --line:#323868;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%,#3a2a8a55,transparent),
+               linear-gradient(160deg,var(--bg1),var(--bg2));}
+  #app{max-width:780px;margin:0 auto;padding:18px 16px 60px}
+  .hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+  .hud .lvl{font-weight:800;color:var(--gold)}
+  .xpbar{flex:1;min-width:90px;height:10px;background:#0c0f24;border-radius:99px;overflow:hidden}
+  .xpbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ff6bd5);transition:width .6s}
+  .hearts{font-size:20px;letter-spacing:2px}
+  .streak{font-weight:700}
+  .snd{background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer}
+  .simp{background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:99px;
+    padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+  .simp.on{background:var(--gold);color:#2a2000;border-color:var(--gold)}
+  .analogy{background:#1f3a35;border:1px solid var(--good);border-radius:14px;padding:12px 16px;margin:8px 0 12px;line-height:1.7}
+  h1{font-size:28px;margin:22px 0 6px}
+  h2{font-size:21px;margin:0}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:16px}
+  .btn{appearance:none;border:0;cursor:pointer;font-size:17px;font-weight:700;color:#fff;font-family:inherit;
+    padding:13px 22px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#b05cff);
+    box-shadow:0 6px 18px #7c5cff55;transition:transform .12s,filter .12s}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+  .btn.alt{background:var(--card2);box-shadow:none;border:1px solid var(--line)}
+  .btn.sm{font-size:14px;padding:9px 14px;border-radius:11px}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;transform:none}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .stat{flex:1;min-width:120px;background:var(--card2);border-radius:14px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:24px}
+  .stat span{color:var(--muted);font-size:13px}
+  .toggle{display:flex;gap:8px;align-items:center;color:var(--muted);margin-top:14px;font-size:14px;cursor:pointer}
+
+  /* topics */
+  .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px}
+  .tcard{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .tcard .te{font-size:30px}
+  .tcard .tn{font-weight:800;direction:ltr;text-align:left}
+  .tcard .tm{color:var(--muted);font-size:13px}
+  .tbar{height:8px;background:#0c0f24;border-radius:99px;overflow:hidden}
+  .tbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--good),#7dffb0)}
+  .tcard .row{margin-top:2px}
+
+  /* lesson */
+  .step{color:var(--gold);font-weight:800;margin-top:18px}
+  .lesson{background:linear-gradient(160deg,#241f58,#1c2040);border:1px solid var(--accent);border-radius:18px;padding:20px;margin-top:10px}
+  .lhead{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+  .lemoji{font-size:38px}
+  .lintro{line-height:1.7;font-size:16px;margin:8px 0 14px}
+  .pt{display:flex;gap:12px;margin:12px 0;line-height:1.65}
+  .pn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:800;font-size:14px;margin-top:2px}
+  .ph{color:var(--gold);display:block;margin-bottom:2px}
+  code{direction:ltr;unicode-bidi:embed;background:#0c0f24;border-radius:6px;padding:1px 6px;font-size:.92em;color:#b9c3ff}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .chip{direction:ltr;background:#0c0f24;border:1px solid var(--line);border-radius:99px;padding:4px 11px;font-size:12.5px;color:#cfd4ff}
+  .traps{background:#3b1a28;border:1px solid var(--bad);border-radius:14px;padding:12px 16px;margin:14px 0;line-height:1.6}
+  .traps ul{margin:6px 0 0;padding-inline-start:20px}
+  .lnote{color:var(--muted);font-size:13px;margin-top:12px;line-height:1.6}
+  .gloss{background:#0c0f24;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:14px 0}
+  .gl{display:grid;grid-template-columns:minmax(150px,1fr) 2fr;gap:12px;padding:7px 0;border-top:1px solid #ffffff14;font-size:14px;line-height:1.5}
+  .gl:first-of-type{border-top:0}
+  .gl .en{direction:ltr;text-align:left;color:var(--gold);font-weight:700}
+  .gl .he{color:#dfe3ff}
+  details.official{margin-top:16px;background:#14213a;border:1px solid #3d63b8;border-radius:14px;padding:10px 14px}
+  details.official summary{cursor:pointer;font-weight:800;color:#9fc0ff;direction:ltr;text-align:left}
+  .otext{direction:ltr;text-align:left;white-space:pre-wrap;line-height:1.65;font-size:14.5px;margin-top:10px;color:#e6ecff}
+  details.review{margin-bottom:14px;background:var(--card2);border-radius:12px;padding:8px 14px}
+  details.review summary{cursor:pointer;font-weight:700;color:var(--gold)}
+  details.review .lesson{margin-top:10px}
+
+  /* boss */
+  .arena{display:flex;align-items:center;gap:16px;margin-top:16px}
+  .boss{font-size:64px;line-height:1;transition:transform .2s}
+  .boss.hit{animation:shake .45s}
+  .boss.die{animation:die 1s forwards}
+  .hpwrap{flex:1}
+  .hpname{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .hp{height:16px;background:#0c0f24;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .hp>i{display:block;height:100%;background:linear-gradient(90deg,#ff5a6e,#ff9a5a);transition:width .7s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px) rotate(-6deg)}
+    40%{transform:translateX(14px) rotate(6deg)}60%{transform:translateX(-10px)}80%{transform:translateX(10px)}}
+  @keyframes die{to{transform:scale(.2) rotate(540deg);opacity:0}}
+  .playershake{animation:shake .45s}
+
+  .qtopic{font-size:12px;letter-spacing:.08em;color:var(--accent);font-weight:800;text-transform:uppercase}
+  .qtext{direction:ltr;text-align:left;white-space:pre-wrap;font-size:17px;line-height:1.55;margin:8px 0 0}
+  .opts{display:grid;gap:11px;margin-top:16px}
+  .opt{direction:ltr;text-align:left;display:flex;gap:12px;align-items:flex-start;width:100%;
+    background:var(--card2);border:2px solid var(--line);color:var(--text);border-radius:14px;
+    padding:13px 14px;font-size:15.5px;line-height:1.5;cursor:pointer;font-family:inherit;
+    transition:transform .1s,border-color .15s,background .15s}
+  .opt:hover:not([disabled]){transform:translateX(4px);border-color:var(--accent)}
+  .opt .let{flex:none;width:30px;height:30px;border-radius:50%;background:#0c0f24;
+    display:grid;place-items:center;font-weight:800;color:var(--gold)}
+  .opt .body{flex:1}
+  .opt .why{direction:rtl;text-align:right;display:none;margin-top:10px;padding-top:10px;
+    border-top:1px dashed #ffffff40;font-size:14px;color:#dfe3ff}
+  .opt.show .why{display:block}
+  .opt.correct{border-color:var(--good);background:#16402b}
+  .opt.wrong{border-color:var(--bad);background:#4a1c2a}
+  .opt.dim{opacity:.75}
+  .opt.sel{border-color:var(--accent);background:#2b2a66}
+  .opt.missed{border-color:var(--gold);background:#4a3d12}
+  .opt[disabled]{cursor:default}
+  .tip{margin-top:16px;background:#2a2360;border:1px solid var(--accent);border-radius:14px;padding:14px;line-height:1.6}
+  .tip b{color:var(--gold)}
+  .refs{display:flex;flex-direction:column;gap:6px;margin-top:12px;direction:ltr;text-align:left;font-size:13px}
+  .refs a{color:#9fb4ff}
+  .floater{position:fixed;font-weight:900;font-size:26px;pointer-events:none;z-index:50;
+    animation:float 1.1s ease-out forwards}
+  @keyframes float{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-70px)}}
+  .miss{border-inline-start:4px solid var(--bad);padding:8px 12px;margin-top:10px;background:var(--card2);border-radius:8px;
+    direction:ltr;text-align:left;font-size:14px;line-height:1.5}
+  .miss small{color:var(--good);display:block;margin-top:4px}
+  .conf{position:fixed;top:-30px;font-size:24px;z-index:60;pointer-events:none;animation:fall 2.6s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+  .kbd{color:var(--muted);font-size:12px;margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hud" id="hud"></div>
+  <div id="screen"></div>
+</div>
+
+<script src="exams.js"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,"<code>$1</code>");
+  const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  /* ---------- exams + saved progress ---------- */
+  // העדפות (צליל, קטעי לימוד, עברית פשוטה) משותפות לכל המבחנים; XP וסטטיסטיקה נשמרים לכל מבחן בנפרד.
+  const EXAMS = window.EXAMS || [];
+  const PREFS = "claude-cert-quest:prefs", examKey = id => "claude-cert-quest:" + id;
+  const lsGet = k => { try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } };
+  const lsSet = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+  (function migrate(){ // הגרסה הקודמת שמרה מבחן אחד תחת ccdvf-quest-v1
+    const old = lsGet("ccdvf-quest-v1");
+    if(!old || lsGet(PREFS)) return;
+    lsSet(PREFS, {sound: old.sound!==false, lessons: old.lessons!==false, simple: !!old.simple});
+    lsSet(examKey("developer-foundations"), {xp: old.xp||0, stats: old.stats||{}});
+  })();
+  const DEF = {xp:0, stats:{}, sound:true, lessons:true, simple:false};
+  let exam = null, QS = [], LES = {}, EZ = {}, LEZ = {}, TOPICS = [];
+  let save = Object.assign({}, DEF, lsGet(PREFS)||{});
+  const persist = () => {
+    lsSet(PREFS, {sound: save.sound, lessons: save.lessons, simple: save.simple});
+    if(exam) lsSet(examKey(exam.id), {xp: save.xp, stats: save.stats});
+  };
+  let run = null, loadSeq = 0;
+
+  /* ---------- password lock (only on the public site) ---------- */
+  // באתר הציבורי (GitHub Pages) קבצי השאלות מוצפנים, ו-tools/build-site.js מוסיף ל-exams.js את SITE_LOCK.
+  // מקומית ובריפו הפרטי אין SITE_LOCK, והמשחק טוען את קבצי ה-JS הרגילים.
+  const LOCK = window.SITE_LOCK || null, KEYK = "claude-cert-quest:key";
+  let key = null;
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function deriveKey(pw){
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(LOCK.salt), iterations:LOCK.iter, hash:"SHA-256"},
+      base, {name:"AES-GCM", length:256}, true, ["decrypt"]);
+  }
+  async function decrypt(box, k){
+    const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(box.iv)}, k, b64(box.ct));
+    return new TextDecoder().decode(pt);
+  }
+  const keyWorks = async k => { try{ return (await decrypt(LOCK.check, k)) === "ok"; }catch(e){ return false; } };
+  async function restoreKey(){
+    const raw = lsGet(KEYK); if(!raw) return null;
+    try{
+      const k = await crypto.subtle.importKey("raw", b64(raw), "AES-GCM", true, ["decrypt"]);
+      return (await keyWorks(k)) ? k : null; // סיסמה שהוחלפה = מבקשים שוב
+    }catch(e){ return null; }
+  }
+  function lockScreen(msg){
+    run = null; exam = null; hud();
+    $("#screen").innerHTML = `
+      <h1>🔒 Claude Cert Quest</h1>
+      <p class="sub">התוכן נעול בסיסמה. מקלידים אותה פעם אחת, והמכשיר זוכר אותה.</p>
+      <form class="card" id="lockf">
+        <label for="pw" class="sub" style="display:block;margin:0 0 8px">סיסמה</label>
+        <input id="pw" type="password" autocomplete="current-password" dir="ltr">
+        <div class="row"><button class="btn" id="unlock">🔓 פתח</button></div>
+        <p class="sub" id="lockmsg" role="status">${msg?esc(msg):""}</p>
+      </form>`;
+    $("#lockf").onsubmit = async e => {
+      e.preventDefault();
+      const pw = $("#pw").value; if(!pw) return;
+      $("#unlock").disabled = true; $("#lockmsg").textContent = "בודק…";
+      let k = null;
+      try{ k = await deriveKey(pw); }catch(err){ $("#lockmsg").textContent = "הדפדפן לא תומך בפענוח. נסו דפדפן אחר."; $("#unlock").disabled = false; return; }
+      if(!(await keyWorks(k))){ $("#lockmsg").textContent = "סיסמה שגויה. נסו שוב."; $("#unlock").disabled = false; $("#pw").select(); return; }
+      key = k;
+      const raw = new Uint8Array(await crypto.subtle.exportKey("raw", k));
+      lsSet(KEYK, btoa(String.fromCharCode(...raw)));
+      route();
+    };
+    $("#pw").focus();
+  }
+  async function loadExamData(ex){
+    if(!LOCK){
+      for(const f of ["lessons","questions","easy"]) await loadScript(`exams/${ex.id}/${f}.js`);
+      return;
+    }
+    const src = `exams/${ex.id}.enc`;
+    const r = await fetch(src, {cache:"no-cache"});
+    if(!r.ok) throw src;
+    let code;
+    try{ code = await decrypt(await r.json(), key); }catch(e){ throw src; }
+    new Function(code)(); // הקבצים המפוענחים רק מגדירים window.QUESTIONS / LESSONS / EASY / LESSONS_EASY
+  }
+
+  const loadScript = src => new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = () => { s.remove(); ok(); }; s.onerror = () => { s.remove(); fail(src); };
+    document.body.appendChild(s);
+  });
+  async function openExam(id){
+    const ex = EXAMS.find(e => e.id === id);
+    if(!ex) return picker();
+    const my = ++loadSeq; run = null;
+    $("#screen").innerHTML = `<p class="sub">טוען את ${esc(ex.name)} ${esc(ex.level)}…</p>`;
+    Object.assign(window, {QUESTIONS:[], LESSONS:{}, EASY:{}, LESSONS_EASY:{}});
+    try{
+      await loadExamData(ex);
+    }catch(src){
+      if(my === loadSeq) $("#screen").innerHTML = `<p class="sub">לא הצלחתי לטעון את ${esc(src)}</p>`;
+      return;
+    }
+    if(my !== loadSeq) return; // בינתיים נבחר מבחן אחר
+    exam = ex;
+    QS = window.QUESTIONS||[]; LES = window.LESSONS||{}; EZ = window.EASY||{}; LEZ = window.LESSONS_EASY||{};
+    TOPICS = [...new Set(QS.map(q=>q.topic))];
+    save = Object.assign({}, DEF, lsGet(PREFS)||{}, lsGet(examKey(ex.id))||{});
+    home();
+  }
+  function route(){
+    const id = decodeURIComponent(location.hash.slice(1));
+    if(EXAMS.some(e => e.id === id)) openExam(id); else picker();
+  }
+
+  /* ---------- sound ---------- */
+  let ac;
+  function beep(freqs, dur){
+    if(!save.sound) return; dur = dur||.11;
+    try{
+      ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+      freqs.forEach((f,i)=>{
+        const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+i*dur;
+        o.type="triangle"; o.frequency.value=f;
+        g.gain.setValueAtTime(.0001,t);
+        g.gain.exponentialRampToValueAtTime(.15,t+.02);
+        g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+.02);
+      });
+    }catch(e){}
+  }
+
+  /* ---------- helpers ---------- */
+  const level = () => Math.floor(save.xp/60)+1;
+  const xpInLevel = () => (save.xp%60)/60*100;
+  const isRight = q => save.stats[q.id] && save.stats[q.id].last === true;
+  const missedIds = () => QS.filter(q => save.stats[q.id] && save.stats[q.id].last === false).map(q=>q.id);
+  const topicQs = t => QS.filter(q => q.topic === t);
+  const topicEmoji = t => { const q = topicQs(t).find(q=>LES[q.lesson]); return q ? (LES[q.lesson].emoji||"📚") : "📚"; };
+  const orderByTopic = pool => TOPICS.flatMap(t => shuffle(pool.filter(q=>q.topic===t)));
+  const top = () => window.scrollTo({top:0,behavior:"smooth"});
+
+  function floater(text, color, el){
+    const r = (el||document.body).getBoundingClientRect();
+    const d = document.createElement("div");
+    d.className="floater"; d.textContent=text; d.style.color=color;
+    d.style.left=(r.left + r.width/2 - 30)+"px"; d.style.top=(r.top + r.height/2)+"px";
+    document.body.appendChild(d); setTimeout(()=>d.remove(),1200);
+  }
+  function confetti(){
+    const em=["🎉","⭐","✨","🏆","💜","🔥"];
+    for(let i=0;i<40;i++){
+      const c=document.createElement("div"); c.className="conf";
+      c.textContent=em[i%em.length]; c.style.left=Math.random()*100+"vw";
+      c.style.animationDelay=Math.random()*.8+"s"; c.style.fontSize=(18+Math.random()*18)+"px";
+      document.body.appendChild(c); setTimeout(()=>c.remove(),3600);
+    }
+  }
+
+  /* ---------- lesson rendering ---------- */
+  // טקסטים: מצב רגיל או "עברית פשוטה" (אם קיימת גרסה פשוטה, אחרת חוזרים לרגיל)
+  function whyText(q, o){
+    const e = EZ[q.id] && EZ[q.id].options && EZ[q.id].options[o.idx];
+    return save.simple && e ? e : (o.why||"");
+  }
+  function tipText(q){
+    const e = EZ[q.id] && EZ[q.id].tip;
+    return save.simple && e ? e : (q.tip||"");
+  }
+  function lessonView(id){
+    const l = LES[id], e = LEZ[id];
+    if(!l || !save.simple || !e) return l;
+    return Object.assign({}, l, {
+      analogy: e.analogy,
+      intro: e.intro || l.intro,
+      points: (l.points||[]).map((p,i)=> (e.points && e.points[i]) || p),
+      remember: e.remember || l.remember
+    });
+  }
+  function refreshTexts(){
+    document.querySelectorAll(".lwrap").forEach(w => { w.innerHTML = lessonInner(w.dataset.lesson); });
+    if(run && !run.inLesson && run.cur){
+      const q = run.qs[run.i];
+      document.querySelectorAll(".opt").forEach((b,k)=>{
+        const w = b.querySelector(".why");
+        if(w && run.cur[k]) w.textContent = (run.cur[k].ok?"✅ ":"❌ ") + whyText(q, run.cur[k]);
+      });
+      const t = $("#tiptxt"); if(t) t.textContent = tipText(q);
+    }
+  }
+  function lessonHTML(id){ return `<div class="lwrap" data-lesson="${esc(id)}">${lessonInner(id)}</div>`; }
+  function lessonInner(id){
+    if(!LES[id]) return "";
+    const l = lessonView(id);
+    return `<div class="lesson">
+      <div class="lhead"><span class="lemoji">${l.emoji||"📚"}</span>
+        <div><div class="qtopic">קטע לימוד</div><h2>${esc(l.title)}</h2></div></div>
+      ${l.analogy?`<div class="analogy">🧒 <b>בדימוי:</b> ${fmt(l.analogy)}</div>`:""}
+      <p class="lintro">${fmt(l.intro||"")}</p>
+      ${(l.points||[]).map((p,i)=>`<div class="pt"><div class="pn">${i+1}</div>
+        <div><b class="ph">${fmt(p.h)}</b><div>${fmt(p.t)}</div></div></div>`).join("")}
+      ${l.glossary
+        ? `<div class="gloss"><b>🇬🇧 מילון מונחים (כמו שמופיעים במבחן)</b>${l.glossary.map(g=>`<div class="gl"><span class="en">${esc(g.en)}</span><span class="he">${esc(g.he)}</span></div>`).join("")}</div>`
+        : (l.terms?`<div class="chips">${l.terms.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>`:"")}
+      ${l.traps?`<div class="traps"><b>⚠️ מלכודות נפוצות במבחן</b><ul>${l.traps.map(t=>`<li>${fmt(t)}</li>`).join("")}</ul></div>`:""}
+      ${l.remember?`<div class="tip"><b>💡 לזכור:</b> ${fmt(l.remember)}</div>`:""}
+      ${l.note?`<div class="lnote">ℹ️ ${fmt(l.note)}</div>`:""}
+    </div>`;
+  }
+
+  /* ---------- HUD ---------- */
+  function hud(){
+    const hearts = run ? "❤️".repeat(Math.max(run.hearts,0))+"🖤".repeat(3-Math.max(run.hearts,0)) : "❤️❤️❤️";
+    $("#hud").innerHTML =
+      (exam ? `<span class="lvl">⭐ רמה ${level()}</span>
+       <div class="xpbar"><i style="width:${xpInLevel()}%"></i></div>
+       <span>${save.xp} XP</span>
+       <span class="streak">🔥 ${run?run.streak:0}</span>
+       <span class="hearts" id="hearts">${hearts}</span>` : `<span class="lvl">${LOCK && !key ? "🔒 נעול" : "🎓 בחירת מבחן"}</span><div class="xpbar" style="visibility:hidden"></div>`) +
+      `<button class="simp ${save.simple?"on":""}" id="simp" title="הסברים בעברית פשוטה">🧒 עברית פשוטה: ${save.simple?"דלוק":"כבוי"}</button>
+       <button class="snd" id="snd" title="צליל">${save.sound?"🔊":"🔇"}</button>`;
+    $("#snd").onclick = () => { save.sound=!save.sound; persist(); hud(); };
+    $("#simp").onclick = () => { save.simple=!save.simple; persist(); hud(); refreshTexts(); };
+  }
+
+  /* ---------- exam picker ---------- */
+  function picker(){
+    ++loadSeq; run = null; exam = null; hud();
+    $("#screen").innerHTML = `
+      <h1>⚔️ Claude Cert Quest</h1>
+      <p class="sub">בוחרים מבחן ואז נושא. לפני כל נושא יש קטע לימוד קצר, ואחרי כל תשובה מקבלים הסבר לכל אפשרות.</p>
+      <div class="topics">
+        ${EXAMS.map(e=>{
+          const st = lsGet(examKey(e.id)) || {};
+          const right = Object.values(st.stats||{}).filter(s=>s && s.last===true).length;
+          return `<div class="tcard">
+            <div class="te">${e.emoji||"🎓"}</div>
+            <div class="tn">${esc(e.name)}<br><small>${esc(e.level)}${e.code?" · "+esc(e.code):""}</small></div>
+            <div class="tm">${e.count ? `${e.count} שאלות · ${right} נענו נכון` : "עוד אין שאלות"}</div>
+            <div class="tbar"><i style="width:${e.count?Math.min(right/e.count,1)*100:0}%"></i></div>
+            <div class="row"><button class="btn sm" data-exam="${esc(e.id)}" ${e.count?"":"disabled"}>${e.count?"⚔️ פתח":"🔒 בקרוב"}</button></div>
+          </div>`;
+        }).join("")}
+      </div>`;
+    document.querySelectorAll("[data-exam]").forEach(b => b.onclick = () => { location.hash = b.dataset.exam; });
+    top();
+  }
+
+  /* ---------- home: topics ---------- */
+  function home(){
+    run = null; hud();
+    const miss = missedIds().length;
+    const done = QS.filter(isRight).length;
+    $("#screen").innerHTML = `
+      <h1>⚔️ ${esc(exam.name)}</h1>
+      <p class="sub"><b>${esc(exam.level)}${exam.code?" · "+esc(exam.code):""}</b> · בוחרים נושא, קוראים קטע לימוד קצר, ואז נלחמים בשאלות. אחרי כל תשובה מקבלים הסבר לכל אפשרות.</p>
+      <div class="card">
+        <div class="row" style="margin-top:0">
+          <div class="stat"><b>${QS.length}</b><span>שאלות בבנק</span></div>
+          <div class="stat"><b>${done}</b><span>נענו נכון בפעם האחרונה</span></div>
+          <div class="stat"><b>${miss}</b><span>טעויות לתרגול</span></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="goall" ${QS.length?"":"disabled"}>⚔️ כל הנושאים</button>
+          <button class="btn alt" id="gom" ${miss?"":"disabled"}>🔁 תרגל טעויות (${miss})</button>
+          <button class="btn alt" id="exams">🎓 החלף מבחן</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="lt" ${save.lessons!==false?"checked":""}> הצג קטע לימוד לפני כל נושא</label>
+      </div>
+      <h3 style="margin:22px 0 0">נושאים</h3>
+      <div class="topics">
+        ${TOPICS.map((t,i)=>{
+          const qs=topicQs(t), m=qs.filter(isRight).length;
+          const hasL = qs.some(q=>LES[q.lesson]);
+          return `<div class="tcard">
+            <div class="te">${topicEmoji(t)}</div>
+            <div class="tn">${esc(t)}</div>
+            <div class="tm">${qs.length} שאלות · ${m} נענו נכון</div>
+            <div class="tbar"><i style="width:${qs.length?m/qs.length*100:0}%"></i></div>
+            <div class="row">
+              <button class="btn sm" data-go="${i}">⚔️ התחל</button>
+              ${hasL?`<button class="btn sm alt" data-read="${i}">📖 לימוד בלבד</button>`:""}
+            </div></div>`;
+        }).join("")}
+      </div>`;
+    $("#goall").onclick = () => start(QS);
+    $("#exams").onclick = () => { location.hash = ""; };
+    $("#gom").onclick = () => start(QS.filter(q=>missedIds().includes(q.id)));
+    $("#lt").onchange = e => { save.lessons = e.target.checked; persist(); };
+    document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => start(topicQs(TOPICS[+b.dataset.go])));
+    document.querySelectorAll("[data-read]").forEach(b => b.onclick = () => readTopic(TOPICS[+b.dataset.read]));
+  }
+
+  function readTopic(t){
+    run = null; hud();
+    const ids = [...new Set(topicQs(t).map(q=>q.lesson).filter(id=>LES[id]))];
+    $("#screen").innerHTML = ids.map(lessonHTML).join("") + `
+      <div class="row"><button class="btn" id="goq">⚔️ לשאלות בנושא</button>
+      <button class="btn alt" id="back">🏠 חזרה</button></div>`;
+    $("#goq").onclick = () => start(topicQs(t));
+    $("#back").onclick = home;
+    top();
+  }
+
+  /* ---------- run ---------- */
+  function start(pool){
+    if(!pool.length) return;
+    run = {pool, qs:orderByTopic(pool), i:0, hearts:3, streak:0, best:0, correct:0, xpGain:0,
+           missed:[], answered:false, cur:null, shown:new Set(), inLesson:false};
+    step();
+  }
+
+  function step(){
+    const q = run.qs[run.i];
+    if(save.lessons!==false && q.lesson && LES[q.lesson] && !run.shown.has(q.lesson)) return showLesson(q.lesson);
+    question();
+  }
+
+  function showLesson(id){
+    run.shown.add(id); run.inLesson = true; hud();
+    $("#screen").innerHTML = `
+      <div class="step">📚 שלב לימוד · לפני שאלה ${run.i+1} מתוך ${run.qs.length}</div>
+      ${lessonHTML(id)}
+      <div class="row"><button class="btn" id="toq">הבנתי, לשאלה ➜</button></div>
+      <div class="kbd">Enter להמשך</div>`;
+    $("#toq").onclick = () => { question(); };
+    top();
+  }
+
+  function question(){
+    const q = run.qs[run.i];
+    run.inLesson = false;
+    run.cur = shuffle(q.options.map((o,idx)=>Object.assign({idx}, o))); run.answered = false;
+    const need = run.cur.filter(o=>o.ok).length; run.multi = need>1; run.sel = new Set();
+    hud();
+    const total = run.qs.length;
+    const hpPct = (1 - run.correct/total)*100;
+    $("#screen").innerHTML = `
+      <div class="arena">
+        <div class="boss" id="boss">🐲</div>
+        <div class="hpwrap">
+          <div class="hpname"><span>מפלצת המבחן</span><span>שאלה ${run.i+1} / ${total}</span></div>
+          <div class="hp"><i id="hp" style="width:${hpPct}%"></i></div>
+        </div>
+      </div>
+      <div class="card">
+        ${LES[q.lesson]?`<details class="review"><summary>📚 חזרה על החומר</summary>${lessonHTML(q.lesson)}</details>`:""}
+        <div class="qtopic">${esc(q.topic||"")}${q.sub?" · "+esc(q.sub):""}</div>
+        <p class="qtext">${esc(q.q)}</p>
+        ${run.multi?`<div class="sub" style="margin:10px 0 0">☑️ בחרו ${need} תשובות ואז לחצו "בדוק תשובה"</div>`:""}
+        <div class="opts" id="opts">
+          ${run.cur.map((o,i)=>`
+            <button class="opt" data-i="${i}">
+              <span class="let">${"ABCDE"[i]}</span>
+              <span class="body">${esc(o.t)}<div class="why">${o.ok?"✅ ":"❌ "}${esc(whyText(q,o))}</div></span>
+            </button>`).join("")}
+        </div>
+        <div id="after">${run.multi?`<div class="row"><button class="btn" id="check" disabled>בדוק תשובה ✔</button></div>`:""}</div>
+        <div class="kbd">מקשים: A–E לבחירה · Enter לבדיקה/להמשך</div>
+      </div>`;
+    document.querySelectorAll(".opt").forEach(b => b.onclick = () => pick(+b.dataset.i));
+    if(run.multi) $("#check").onclick = () => answer([...run.sel]);
+    top();
+  }
+
+  function pick(i){
+    if(run.answered) return;
+    if(!run.multi) return answer([i]);
+    const b = document.querySelectorAll(".opt")[i];
+    if(run.sel.has(i)){ run.sel.delete(i); b.classList.remove("sel"); }
+    else { run.sel.add(i); b.classList.add("sel"); }
+    $("#check").disabled = run.sel.size === 0;
+  }
+
+  function answer(sel){
+    if(run.answered || !sel.length) return; run.answered = true;
+    const q = run.qs[run.i], chosenSet = new Set(sel), i = sel[0];
+    const ok = run.cur.every((o,k) => !!o.ok === chosenSet.has(k));
+    const st = save.stats[q.id] || (save.stats[q.id] = {seen:0,right:0,last:null});
+    st.seen++; st.last = ok; if(ok) st.right++;
+    const btns = [...document.querySelectorAll(".opt")];
+    btns.forEach((b,k)=>{
+      b.disabled = true; b.classList.add("show"); b.classList.remove("sel");
+      if(run.cur[k].ok) b.classList.add(chosenSet.has(k) || !run.multi ? "correct" : "missed");
+      else if(chosenSet.has(k)) b.classList.add("wrong");
+      else b.classList.add("dim");
+    });
+    const boss = $("#boss");
+    if(ok){
+      run.correct++; run.streak++; run.best=Math.max(run.best,run.streak);
+      const gain = 10 + Math.min(run.streak-1,5)*2; run.xpGain += gain; save.xp += gain;
+      boss.classList.add("hit");
+      $("#hp").style.width = (1-run.correct/run.qs.length)*100+"%";
+      floater("+"+gain+" XP","#ffc83d",btns[i]); beep([523,659,784]);
+    } else {
+      run.streak = 0; run.hearts--; run.missed.push(q);
+      hud(); const h=$("#hearts"); if(h) h.classList.add("playershake");
+      floater("💔 -1","#ff5a6e",btns[i]); beep([300,220]);
+    }
+    persist(); hud();
+    const last = run.i === run.qs.length-1 || run.hearts<=0;
+    $("#after").innerHTML = `
+      <div class="tip"><b>💡 לזכור:</b> <span id="tiptxt">${esc(tipText(q))}</span>
+        ${q.refs?`<div class="refs">${q.refs.map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener">🔗 ${esc(r.t)}</a>`).join("")}</div>`:""}
+      </div>
+      ${q.official?`<details class="official" open><summary>📘 Official explanation (English)</summary><div class="otext">${esc(q.official)}</div></details>`:""}
+      <div class="row"><button class="btn" id="next">${last?"לסיכום 🏁":"השאלה הבאה ➜"}</button></div>`;
+    $("#next").onclick = next;
+    $("#next").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+
+  function next(){
+    if(run.hearts<=0 || run.i >= run.qs.length-1) return end();
+    run.i++; step();
+  }
+
+  function end(){
+    const won = run.hearts>0;
+    const answered = run.i+1;
+    const acc = Math.round(run.correct/answered*100);
+    hud();
+    if(won){ confetti(); beep([523,659,784,1047],.14); } else beep([260,220,180],.2);
+    $("#screen").innerHTML = `
+      <div class="arena">
+        <div class="boss ${won?"die":""}" id="boss">${won?"🐲":"💀"}</div>
+        <div class="hpwrap"><div class="hp"><i style="width:${won?0:(1-run.correct/run.qs.length)*100}%"></i></div></div>
+      </div>
+      <h1>${won?"🏆 ניצחון!":"💀 הפסדת בקרב"}</h1>
+      <p class="sub">${won?"המפלצת הובסה. כל הכבוד!":"נגמרו הלבבות. אפשר לחזור לחומר ולנסות שוב."}</p>
+      <div class="card">
+        <div class="row" style="margin-top:0">
+          <div class="stat"><b>${acc}%</b><span>דיוק</span></div>
+          <div class="stat"><b>+${run.xpGain}</b><span>XP שנצברו</span></div>
+          <div class="stat"><b>🔥 ${run.best}</b><span>רצף שיא</span></div>
+        </div>
+        ${run.missed.length ? `<h3 style="margin:18px 0 0">שאלות לחזרה</h3>`+run.missed.map(q=>{
+          const c=q.options.filter(o=>o.ok).map(o=>o.t).join(" | ");
+          return `<div class="miss">${esc(q.q.split("\n")[0].slice(0,130))}…<small>✅ ${esc(c)}</small></div>`;
+        }).join("") : `<p>אין טעויות בסבב הזה 👏</p>`}
+        <div class="row">
+          <button class="btn" id="again">⚔️ סבב חדש</button>
+          <button class="btn alt" id="home">🏠 מסך ראשי</button>
+        </div>
+      </div>`;
+    const pool = run.pool;
+    $("#again").onclick = () => start(pool);
+    $("#home").onclick = home;
+    top();
+  }
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener("keydown", e => {
+    if(!run) return;
+    if(run.inLesson){
+      if(e.key==="Enter"){ const b=$("#toq"); if(b){ e.preventDefault(); b.click(); } }
+      return;
+    }
+    const k = e.key.toLowerCase();
+    if(!run.answered && "abcde".includes(k) && k.length===1){
+      const i = "abcde".indexOf(k); if(i < run.cur.length) pick(i);
+    } else if(!run.answered && "12345".includes(k) && k.length===1){
+      const i = +k-1; if(i < run.cur.length) pick(i);
+    } else if(!run.answered && run.multi && e.key==="Enter"){
+      const c = $("#check"); if(c && !c.disabled) c.click();
+    } else if(run.answered && (e.key==="Enter"||e.key===" ")){
+      const n = $("#next"); if(n){ e.preventDefault(); n.click(); }
+    }
+  });
+
+  window.addEventListener("hashchange", () => { if(!LOCK || key) route(); });
+  (async function boot(){
+    if(LOCK){
+      if(!window.crypto || !crypto.subtle) return lockScreen("הדפדפן לא תומך בפענוח (צריך חיבור https).");
+      key = await restoreKey();
+      if(!key) return lockScreen();
+    }
+    route();
+  })();
+})();
+</script>
+</body>
+</html>
