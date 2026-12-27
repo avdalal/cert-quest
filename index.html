@@ -37,6 +37,11 @@
   .chipb.warn{border-color:#ff9a5a;background:#3d2418;color:#ffd9c2}
   .chipb.bad{border-color:var(--bad);background:#4a1c2a;color:#ffd0d6}
   .brand{appearance:none;background:none;border:0;color:var(--text);font:inherit;font-weight:800;font-size:15px;cursor:pointer;padding:4px 2px;white-space:nowrap}
+  .crumb{display:flex;align-items:center;gap:4px;white-space:nowrap}
+  .crumb .up{appearance:none;font-family:inherit;cursor:pointer;background:var(--card2);border:1px solid var(--line);color:var(--muted);
+    border-radius:99px;padding:5px 11px;font-size:13px;font-weight:700}
+  .crumb .up:hover{color:var(--text);border-color:var(--accent)}
+  .crumb .sep{color:var(--muted);font-weight:700;padding:0 2px}
   .lvlbox{display:flex;align-items:center;gap:8px;flex:1;min-width:150px;font-size:13px}
   .lvlbox .xpn{color:var(--muted);white-space:nowrap}
   .sp{flex:1}
@@ -285,6 +290,12 @@
   @media (max-width:480px){
     #app{padding:12px 10px 60px}
     .nav{flex-wrap:nowrap;gap:5px}
+    /* בטלפון, בתוך מבחן: קורסים והגדרות בשורה הראשונה, רמה בשנייה, מצב שמירה ועברית פשוטה בשלישית */
+    .hud.inex{gap:8px 10px;padding:10px 12px}
+    .hud.inex #gear{order:1;margin-inline-start:auto}
+    .hud.inex .lvlbox{order:2;flex:1 1 100%}
+    .hud.inex #syncb{order:3}
+    .hud.inex .simp{order:4}
     .nav button{flex:1 1 auto;padding:8px 6px;font-size:13px;white-space:nowrap}
     h1{font-size:24px}
     .card{padding:16px}
@@ -761,6 +772,11 @@
     location.hash = target; // hashchange -> route -> show
   }
   // יציאה מסבב: אם הגענו אליו מתוך המשחק, חוזרים אחורה בהיסטוריה (כך "אחורה" לא מחזיר לסבב שנגמר)
+  // חזרה לרשימת הקורסים. באמצע סבב שואלים קודם; מבחן דמו פתוח נשמר וממשיכים אותו אחר כך.
+  function toExams(){
+    if(run && !run.done && (run.i > 0 || run.answered) && !confirm("לצאת מהסבב? התשובות שכבר ענית נשמרו.")) return;
+    location.hash = "";
+  }
   function leaveRun(ask){
     if(ask && run && !run.done && (run.i > 0 || run.answered) && !confirm("לצאת מהסבב? התשובות שכבר ענית נשמרו.")) return;
     if(playPushed){ playPushed = false; history.back(); } else go("", {replace:true});
@@ -968,16 +984,18 @@
   }
 
   /* ---------- HUD ---------- */
-  // סרגל עליון: שם המבחן (חזרה לבית), רמה ו-XP, מצב שמירה (לחיץ, עם הסבר), עברית פשוטה, והגדרות. כל כפתור עם מילים, לא רק אייקון.
+  // סרגל עליון: "כל הקורסים" (חזרה לרשימה) ‹ שם המבחן (חזרה לבית), רמה ו-XP, מצב שמירה (לחיץ, עם הסבר), עברית פשוטה, והגדרות. כל כפתור עם מילים, לא רק אייקון.
   function hud(){
     const brand = exam ? `${exam.emoji || "🎓"} ${esc(exam.code || exam.name)}` : "⚔️ Claude Cert Quest";
-    $("#hud").innerHTML = `<button class="brand" id="brand" type="button">${brand}</button>
+    $("#hud").innerHTML = `${exam ? `<div class="crumb"><button class="up" id="toexams" type="button" title="חזרה לרשימת הקורסים">🗂️ כל הקורסים</button><span class="sep" dir="ltr" aria-hidden="true">‹</span>` : ""}<button class="brand" id="brand" type="button">${brand}</button>${exam ? `</div>` : ""}
       ${exam ? `<div class="lvlbox" title="רמה ונקודות ניסיון: כל תשובה נכונה מוסיפה XP"><span class="lvl">⭐ רמה ${level()}</span>
         <div class="xpbar"><i style="width:${xpInLevel()}%"></i></div><span class="xpn"><bdi>${save.xp} XP</bdi></span></div>` : `<span class="sp"></span>`}
       ${syncChip()}
       ${exam ? `<button class="simp ${save.simple?"on":""}" id="simp" type="button" aria-pressed="${!!save.simple}" title="הסברים ודימויים בעברית יומיומית">🧒 עברית פשוטה${save.simple?" ✓":""}</button>` : ""}
       <button class="chipb" id="gear" type="button">⚙️ הגדרות</button>`;
+    $("#hud").classList.toggle("inex", !!exam);
     $("#brand").onclick = () => { if(!exam) return; if(run) return leaveRun(true); go(""); };
+    if($("#toexams")) $("#toexams").onclick = toExams;
     if($("#simp")) $("#simp").onclick = () => { save.simple=!save.simple; persist(); hud(); refreshTexts(); };
     if($("#syncb")) $("#syncb").onclick = syncDialog;
     $("#gear").onclick = settingsDlg;
@@ -1025,7 +1043,7 @@
         ${user ? `<div>👤 ${bdi(user.email || "")}<br><small class="sub">ההתקדמות שלך נשמרת בחשבון שלך בלבד.</small></div>` : ""}
         <div class="row">
           ${user ? `<button class="btn sm alt" id="s_sync" type="button">☁️ מצב שמירה</button>` : ""}
-          ${exam ? `<button class="btn sm alt" id="s_exams" type="button">🎓 החלפת מבחן</button>` : ""}
+          ${exam ? `<button class="btn sm alt" id="s_exams" type="button">🗂️ כל הקורסים</button>` : ""}
           ${isAdmin ? `<button class="btn sm alt" id="s_admin" type="button">🛡️ ניהול משתמשים</button>` : ""}
           ${user ? `<button class="btn sm alt" id="s_out" type="button">↩ יציאה מהחשבון</button>` : ""}
         </div></div>` : ""}
@@ -1035,7 +1053,7 @@
       $("#lt").onchange = e => { save.lessons = e.target.checked; persist(); };
       $("#s_terms").onchange = e => { save.terms = e.target.checked; persist(); };
       if($("#s_sync")) $("#s_sync").onclick = syncDialog;
-      if($("#s_exams")) $("#s_exams").onclick = () => { closeDlg(); if(run && !run.done && (run.i > 0 || run.answered) && !confirm("לצאת מהסבב? התשובות שכבר ענית נשמרו.")) return; location.hash = ""; };
+      if($("#s_exams")) $("#s_exams").onclick = () => { closeDlg(); toExams(); };
       if($("#s_admin")) $("#s_admin").onclick = () => { closeDlg(); location.hash = "admin"; };
       if($("#s_out")) $("#s_out").onclick = () => { closeDlg(); signOut(); };
     });
@@ -1061,7 +1079,7 @@
     flushSync(); stopMockTimer(); ++loadSeq; run = null; exam = null; navCur = null; hud();
     $("#screen").innerHTML = `
       <h1>⚔️ Claude Cert Quest</h1>
-      <p class="sub">בוחרים מבחן. בכל מבחן יש קטעי לימוד קצרים, שאלות בסגנון המבחן עם הסבר לכל תשובה, חזרה יומית ומבחן דמו.</p>
+      <p class="sub">בוחרים קורס. לכל מבחן הסמכה יש קורס משלו: קטעי לימוד קצרים, שאלות בסגנון המבחן עם הסבר לכל תשובה, חזרה יומית ומבחן דמו.</p>
       <div class="topics">
         ${EXAMS.map(e=>{
           const st = lsGet(progKey(e.id)) || {};
