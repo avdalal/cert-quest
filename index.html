@@ -1124,7 +1124,7 @@
     }
     const miss = missedIds().length;
     if(miss) return {e:"🔁", t:"לתקן טעויות", d:`${miss} שאלות שטעית בהן בפעם האחרונה. כל טעות שמתקנים היא נקודה במבחן.`, b:"🔁 לתרגל טעויות", f:() => start(QS.filter(q => missedIds().includes(q.id)), "תרגול טעויות", {noHearts:true, requeue:true, mix:true})};
-    return {e:"🎓", t:"מבחן דמו", d:"ענית על כל השאלות. זה הזמן לבדוק את עצמך בתנאי מבחן: 70 שאלות בשעתיים.", b:"🎓 למבחן הדמו", f:() => go("mock")};
+    return {e:"🎓", t:"מבחן דמו", d:`ענית על כל השאלות. זה הזמן לבדוק את עצמך בתנאי מבחן: ${mockSize()}.`, b:"🎓 למבחן הדמו", f:() => go("mock")};
   }
   function home(){
     run = null; navCur = ""; hud();
@@ -1156,7 +1156,7 @@
       <div class="tiles">
         ${tile("review", "📅", "חזרה יומית", "שאלות שהגיע הזמן לחזור עליהן, מעורבבות מכל הנושאים", due ? `${due} מחכות` : fresh ? "אין לחזרה · 10 חדשות" : "אין כרגע", !due && !fresh)}
         ${tile("quick", "⚡", "סבב מהיר", "10 שאלות אקראיות מכל הנושאים", `${Math.min(10, QS.length)} שאלות`, !QS.length)}
-        ${tile("gomock", "🎓", "מבחן דמו", "70 שאלות · שעתיים · ציון <bdi style=\"white-space:nowrap\">100–1000</bdi>, כמו במבחן", lastMock ? `אחרון: ${lastMock.score}` : "")}
+        ${tile("gomock", "🎓", "מבחן דמו", `${mockSize(" · ")} · ציון <bdi style="white-space:nowrap">100–1000</bdi>, כמו במבחן`, lastMock ? `אחרון: ${lastMock.score}` : "")}
         ${tile("gom", "🔁", "הטעויות שלי", "שאלות שטעית בהן בפעם האחרונה", miss ? `${miss} שאלות` : "אין טעויות פתוחות", !miss)}
         ${tile("gonew", "🆕", "שאלות חדשות", "שאלות שעוד לא ענית עליהן, עם קטע לימוד לפני כל אחת", `${fresh} שאלות`, !fresh)}
         ${tile("gocards", "🃏", "כרטיסיות מונחים", "מונח באנגלית, פירוש בעברית (ולהפך)", `${dk.length} מונחים${cardsDue ? ` · ${cardsDue} לחזרה` : ""}`, !dk.length)}
@@ -1533,6 +1533,12 @@
   // המצב נשמר במכשיר (לכל משתמש בנפרד), כך שרענון או מעבר אפליקציה בטלפון לא מוחקים מבחן באמצע. השעון לפי שעה מוחלטת.
   const MOCK_DEF = {n:70, minutes:120, pass:720, weights:{}};
   const mockCfg = () => Object.assign({}, MOCK_DEF, exam.mock || {});
+  // "70 שאלות בשעתיים" / "70 שאלות · שעתיים": לפי המבחן הפתוח, ולא יותר שאלות ממה שיש בו
+  const mockSize = (sep = " ב") => {
+    const c = mockCfg(), n = Math.min(c.n, QS.length), m = c.minutes;
+    const t = m === 120 ? "שעתיים" : m === 60 ? "שעה" : m % 60 ? `${m} דקות` : `${m / 60} שעות`;
+    return `${n} שאלות${sep}${sep === " ב" && /^\d/.test(t) ? "-" : ""}${t}`;
+  };
   const userPrefix = () => user ? `claude-cert-quest:${user.uid}:` : "claude-cert-quest:";
   const mockKey = () => userPrefix() + exam.id + ":mock";
   const mockHistKey = () => userPrefix() + exam.id + ":mockhist";
