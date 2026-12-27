@@ -204,7 +204,14 @@
   const IS_LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   const EMU = IS_LOCAL && new URLSearchParams(location.search).has("emu");
   const USE_FB = !!window.FIREBASE_CONFIG && (!IS_LOCAL || EMU);
-  let fb = null, user = null, syncStatus = "ok";
+  let fb = null, user = null, syncStatus = "ok", fbDown = false;
+  // "denied" = השרת חוסם את השמירה (בדרך כלל כללי Firestore שלא פורסמו); "err" = תקלה זמנית, ננסה שוב
+  const syncErr = e => (e && e.code === "permission-denied") ? "denied" : "err";
+  const SYNC_MSG = {
+    ok: "ההתקדמות נשמרת בחשבון",
+    err: "הסנכרון האחרון נכשל. ההתקדמות שמורה במכשיר הזה, וננסה שוב בתשובה הבאה.",
+    denied: "השרת חוסם את השמירה בחשבון (כללי Firestore). ההתקדמות נשמרת רק במכשיר הזה עד שזה יתוקן."
+  };
   const progKey = id => user ? `claude-cert-quest:${user.uid}:${id}` : examKey(id);
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
 
@@ -267,7 +274,7 @@
           if(changed && $("#goall")) home(); // מסך הבית מציג מספרים: מרעננים אם הגיע מידע ממכשיר אחר
         }
         syncStatus = "ok";
-      }catch(e){ syncStatus = "err"; console.warn("sync failed", e); }
+      }catch(e){ syncStatus = syncErr(e); console.warn("sync failed", e); }
       syncing = null;
       if(exam) hud();
       if(syncAgain){ syncAgain = false; syncNow(); }
@@ -294,13 +301,42 @@
       if(!snap.exists() || snap.data().k !== raw) await fb.F.setDoc(ref, {k: raw});
     }catch(e){ console.warn("could not save site key", e); }
   }
-  async function pullAll(){ // אחרי כניסה: מושכים את ההתקדמות בכל המבחנים, כדי שמסך הבחירה יציג אותה גם במכשיר חדש
+  // אחרי כניסה וכשחוזרים לדף: ממזגים את ההתקדמות בכל המבחנים בשני הכיוונים. מושכים מה שנענה במכשיר אחר,
+  // ומעלים תשובות שנשארו רק במכשיר הזה (למשל כי הדף נסגר לפני שהספיק לשלוח). המבחן הפתוח מסתנכרן דרך syncNow.
+  async function pullAll(){
+    if(!fb || !user) return;
+    const uid = user.uid;
     try{
-      const docs = await fb.F.getDocs(fb.F.collection(fb.db, "users", user.uid, "exams"));
-      docs.forEach(d => lsSet(progKey(d.id), mergeSaves(lsGet(progKey(d.id)), d.data())));
-      if(!exam && !run && $("[data-exam]")) picker();
-    }catch(e){ console.warn("could not load progress", e); }
+      const col = fb.F.collection(fb.db, "users", uid, "exams"), remote = {};
+      (await fb.F.getDocs(col)).forEach(d => { remote[d.id] = d.data(); });
+      for(const e of EXAMS){
+        if(!user || user.uid !== uid) return;
+        if(exam && exam.id === e.id) continue;
+        const local = lsGet(progKey(e.id)), r = remote[e.id] || null;
+        if(!local && !r) continue;
+        const m = mergeSaves(local, r);
+        lsSet(progKey(e.id), m);
+        if(sameSave(m, r)) continue;
+        const ref = fb.F.doc(col, e.id);
+        await fb.F.runTransaction(fb.db, async tx => {
+          const snap = await tx.get(ref), cur = snap.exists() ? snap.data() : null;
+          const both = mergeSaves(lsGet(progKey(e.id)), cur);
+          if(!sameSave(both, cur)) tx.set(ref, {xp: both.xp, stats: both.stats, updated: fb.F.serverTimestamp()});
+          lsSet(progKey(e.id), both);
+        });
+      }
+      syncStatus = "ok";
+    }catch(e){ syncStatus = syncErr(e); console.warn("could not sync progress", e); }
+    if(!exam && !run && $("[data-exam]")) picker(); else if(exam) hud();
   }
+  // בטלפון, מעבר לאפליקציה אחרת מקפיא את הדף, ואז תשובה שעוד חיכתה לשליחה לא מגיעה לענן.
+  // לכן שולחים מיד כשהדף מוסתר, ומושכים שוב כשחוזרים אליו.
+  document.addEventListener("visibilitychange", () => {
+    if(!fb || !user) return;
+    if(document.visibilityState === "hidden") flushSync();
+    else if(exam) syncNow(); else pullAll();
+  });
+  window.addEventListener("pagehide", () => { if(fb && user) flushSync(); });
   async function afterSignIn(){
     pullAll();
     if(LOCK && !key){
@@ -540,7 +576,8 @@
        <span>${save.xp} XP</span>
        <span class="streak">🔥 ${run?run.streak:0}</span>
        <span class="hearts" id="hearts">${hearts}</span>
-       ${user ? `<span title="${syncStatus==="err" ? "הסנכרון נכשל, ננסה שוב בתשובה הבאה" : "ההתקדמות מסונכרנת בחשבון"}">${syncStatus==="err" ? "⚠️" : "☁️"}</span>` : ""}`
+       ${user ? `<span title="${SYNC_MSG[syncStatus]}">${syncStatus==="ok" ? "☁️" : "⚠️ לא מסונכרן"}</span>`
+              : fbDown ? `<span title="לא הצלחתי להתחבר לחשבון. ההתקדמות נשמרת רק במכשיר הזה.">📴 לא מחובר</span>` : ""}`
        : `<span class="lvl">${fb && !user ? "👤 כניסה" : LOCK && !key ? "🔒 נעול" : "🎓 בחירת מבחן"}</span><div class="xpbar" style="visibility:hidden"></div>`) +
       `<button class="simp ${save.simple?"on":""}" id="simp" title="הסברים בעברית פשוטה">🧒 עברית פשוטה: ${save.simple?"דלוק":"כבוי"}</button>
        <button class="snd" id="snd" title="צליל">${save.sound?"🔊":"🔇"}</button>`;
@@ -567,10 +604,13 @@
           </div>`;
         }).join("")}
       </div>
-      ${user ? `<div class="acct sub"><span>👤 ${esc(user.email||"")} · ההתקדמות נשמרת בחשבון</span>
-        <button class="btn sm alt" id="out">יציאה</button></div>` : ""}`;
+      ${user ? `<div class="acct sub"><span>👤 ${esc(user.email||"")} · ${syncStatus==="ok" ? "☁️ " : "⚠️ "}${SYNC_MSG[syncStatus]}</span>
+        <button class="btn sm alt" id="out">יציאה</button></div>`
+      : fbDown ? `<div class="acct sub"><span>📴 לא הצלחתי להתחבר לחשבון, ולכן ההתקדמות נשמרת רק במכשיר הזה.</span>
+        <button class="btn sm alt" id="retry">לנסות שוב</button></div>` : ""}`;
     document.querySelectorAll("[data-exam]").forEach(b => b.onclick = () => { location.hash = b.dataset.exam; });
     if($("#out")) $("#out").onclick = signOut;
+    if($("#retry")) $("#retry").onclick = () => location.reload();
     top();
   }
 
@@ -805,7 +845,7 @@
     if(USE_FB){
       $("#screen").innerHTML = `<p class="sub">מתחבר לחשבון…</p>`;
       try{ await withTimeout(loadFirebase(), 20000); user = await withTimeout(firstAuthState(), 20000); }
-      catch(e){ console.warn("Firebase unavailable, progress stays on this device", e); fb = null; user = null; }
+      catch(e){ console.warn("Firebase unavailable, progress stays on this device", e); fb = null; user = null; fbDown = true; }
       if(fb){
         fb.A.onAuthStateChanged(fb.auth, u => { if(user && !u){ user = null; signInScreen("צריך להתחבר שוב."); } });
         return user ? afterSignIn() : signInScreen();
