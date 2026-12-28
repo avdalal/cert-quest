@@ -13,9 +13,23 @@ window.EXAMS = [
     mock: { n: 70, minutes: 120, pass: 720, weights: {
       "Agents and Workflows": 17, "Applications and Integration": 20, "Claude Code": 8, "Eval, Testing, and Debugging": 10,
       "Model Selection and Optimization": 12, "Prompt and Context Engineering": 15, "Security and Safety": 8, "Tools and MCP": 10 } } },
-  { id: "developer-professional", emoji: "⚙️", name: "Claude Certified Developer", level: "Professional", code: "CCDV-P", count: 0 },
-  { id: "architect-foundations",  emoji: "🏛️", name: "Claude Certified Architect", level: "Foundations",  code: "CCAR-F", count: 0 },
-  { id: "architect-professional", emoji: "🏗️", name: "Claude Certified Architect", level: "Professional", code: "CCAR-P", count: 0 }
+  { id: "developer-professional", emoji: "⚙️", name: "Claude Certified Developer", level: "Professional", code: "CCDV-P", count: 0,
+    // לפי מדריך המבחן v1.0 (נובמבר 2026): 70 שאלות (60 נספרות), 120 דקות, עוברים מ-720. כשיתווספו שאלות, הנושאים שלהן = שמות התחומים כאן.
+    mock: { n: 70, minutes: 120, pass: 720, weights: {
+      "Advanced Agent Architecture and Orchestration": 17, "Production Integration, Reliability, and Knowledge Grounding": 20,
+      "Observability and Production Monitoring": 12, "Advanced Debugging and Incident Response": 10, "Evaluation Engineering and Quality Assurance": 12,
+      "Cost and Latency Optimization at Scale": 8, "Runtime Guardrails and Production Security": 11, "Agent Fleet Operations for Software Delivery": 10 } } },
+  { id: "architect-foundations",  emoji: "🏛️", name: "Claude Certified Architect", level: "Foundations",  code: "CCAR-F", count: 0,
+    // לפי מדריך המבחן v1.2 (דצמבר 2026): 60 שאלות על 4 תרחישים מתוך 6 שמפורטים במדריך, 120 דקות, עוברים מ-720.
+    mock: { n: 60, minutes: 120, pass: 720, weights: {
+      "Agentic Architecture & Orchestration": 27, "Tool Design & MCP Integration": 18, "Claude Code Configuration & Workflows": 20,
+      "Prompt Engineering & Structured Output": 20, "Context Management & Reliability": 15 } } },
+  { id: "architect-professional", emoji: "🏗️", name: "Claude Certified Architect", level: "Professional", code: "CCAR-P", count: 0,
+    // לפי מדריך המבחן v1.1 (מ-7.12.2026): 70 שאלות (60 נספרות), 120 דקות, עוברים מ-720.
+    mock: { n: 70, minutes: 120, pass: 720, weights: {
+      "Solution Design and Architecture": 18, "Claude Models, Prompting, and Context Engineering": 13, "Integration": 21,
+      "Evaluation, Testing, and Optimization": 17, "Governance, Safety, and Risk Management": 16,
+      "Stakeholder Communication and Lifecycle Management": 7, "Developer Productivity and Operational Enablement": 8 } } }
 ];
 
 // האתר הציבורי: התוכן מוצפן בסיסמה
