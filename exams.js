@@ -1,7 +1,7 @@
 // רשימת המבחנים במשחק. כל מבחן נטען מהתיקייה exams/<id>/ (lessons.js, questions.js, easy.js).
 // count = מספר השאלות במבחן. tools/check.js בודק שהוא תואם לקובץ השאלות.
 window.EXAMS = [
-  { id: "associate-foundations",  emoji: "🌱", name: "Claude Certified Associate", level: "Foundations",  code: "CCAO-F", count: 48 },
+  { id: "associate-foundations",  emoji: "🌱", name: "Claude Certified Associate", level: "Foundations",  code: "CCAO-F", count: 149 },
   { id: "developer-foundations",  emoji: "🛠️", name: "Claude Certified Developer", level: "Foundations",  code: "CCDV-F", count: 227,
     // מבחן הדמו לפי מדריך המבחן v1.1 (מ-7.12.2026): 70 שאלות, 120 דקות, ציון 100–1000, עוברים מ-720.
     // weights = משקל כל תחום באחוזים, לפי שמות הנושאים בשאלות. תחום בלי שאלות במשחק פשוט לא נכלל, והשאר מתחלק באופן יחסי.
@@ -14,4 +14,4 @@ window.EXAMS = [
 ];
 
 // האתר הציבורי: התוכן מוצפן בסיסמה
-window.SITE_LOCK = {"salt":"C1CaUJ1ww4QMOdKhtEJpQg==","iter":600000,"check":{"iv":"3rcTXwcwO56lzu5m","ct":"voBHIyL8xEEXA/XwSbS0DCZz"},"sizes":{"associate-foundations":140352,"developer-foundations":731624,"developer-professional":292,"architect-foundations":292,"architect-professional":292}};
+window.SITE_LOCK = {"salt":"C1CaUJ1ww4QMOdKhtEJpQg==","iter":600000,"check":{"iv":"3rcTXwcwO56lzu5m","ct":"voBHIyL8xEEXA/XwSbS0DCZz"},"sizes":{"associate-foundations":414120,"developer-foundations":731624,"developer-professional":292,"architect-foundations":292,"architect-professional":292}};
