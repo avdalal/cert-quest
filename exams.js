@@ -13,7 +13,7 @@ window.EXAMS = [
     mock: { n: 70, minutes: 120, pass: 720, weights: {
       "Agents and Workflows": 17, "Applications and Integration": 20, "Claude Code": 8, "Eval, Testing, and Debugging": 10,
       "Model Selection and Optimization": 12, "Prompt and Context Engineering": 15, "Security and Safety": 8, "Tools and MCP": 10 } } },
-  { id: "developer-professional", emoji: "⚙️", name: "Claude Certified Developer", level: "Professional", code: "CCDV-P", count: 9,
+  { id: "developer-professional", emoji: "⚙️", name: "Claude Certified Developer", level: "Professional", code: "CCDV-P", count: 29,
     // לפי מדריך המבחן v1.0 (נובמבר 2026): 70 שאלות (60 נספרות), 120 דקות, עוברים מ-720. כשיתווספו שאלות, הנושאים שלהן = שמות התחומים כאן.
     mock: { n: 70, minutes: 120, pass: 720, weights: {
       "Advanced Agent Architecture and Orchestration": 17, "Production Integration, Reliability, and Knowledge Grounding": 20,
@@ -33,4 +33,4 @@ window.EXAMS = [
 ];
 
 // האתר הציבורי: התוכן מוצפן בסיסמה
-window.SITE_LOCK = {"salt":"C1CaUJ1ww4QMOdKhtEJpQg==","iter":600000,"check":{"iv":"3rcTXwcwO56lzu5m","ct":"voBHIyL8xEEXA/XwSbS0DCZz"},"sizes":{"associate-foundations":541120,"developer-foundations":731624,"developer-professional":27044,"architect-foundations":292,"architect-professional":292}};
+window.SITE_LOCK = {"salt":"C1CaUJ1ww4QMOdKhtEJpQg==","iter":600000,"check":{"iv":"3rcTXwcwO56lzu5m","ct":"voBHIyL8xEEXA/XwSbS0DCZz"},"sizes":{"associate-foundations":541120,"developer-foundations":731624,"developer-professional":99668,"architect-foundations":292,"architect-professional":292}};
