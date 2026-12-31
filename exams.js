@@ -7,7 +7,7 @@ window.EXAMS = [
     mock: { n: 70, minutes: 120, pass: 720, weights: {
       "Task Definition and Prompting": 15, "Output Evaluation and Quality Control": 20, "Capability, Model, and Context Selection": 15,
       "Workflow Design and Integration": 18, "Configuration and Knowledge Management": 15, "Responsible Use, Data Protection, and Governance": 17 } } },
-  { id: "developer-foundations",  emoji: "🛠️", name: "Claude Certified Developer", level: "Foundations",  code: "CCDV-F", count: 227,
+  { id: "developer-foundations",  emoji: "🛠️", name: "Claude Certified Developer", level: "Foundations",  code: "CCDV-F", count: 350,
     // מבחן הדמו לפי מדריך המבחן v1.1 (מ-7.12.2026): 70 שאלות, 120 דקות, ציון 100–1000, עוברים מ-720.
     // weights = משקל כל תחום באחוזים, לפי שמות הנושאים בשאלות. תחום בלי שאלות במשחק פשוט לא נכלל, והשאר מתחלק באופן יחסי.
     mock: { n: 70, minutes: 120, pass: 720, weights: {
@@ -33,4 +33,4 @@ window.EXAMS = [
 ];
 
 // האתר הציבורי: התוכן מוצפן בסיסמה
-window.SITE_LOCK = {"salt":"C1CaUJ1ww4QMOdKhtEJpQg==","iter":600000,"check":{"iv":"3rcTXwcwO56lzu5m","ct":"voBHIyL8xEEXA/XwSbS0DCZz"},"sizes":{"associate-foundations":716872,"developer-foundations":731624,"developer-professional":785588,"architect-foundations":292,"architect-professional":292}};
+window.SITE_LOCK = {"salt":"C1CaUJ1ww4QMOdKhtEJpQg==","iter":600000,"check":{"iv":"3rcTXwcwO56lzu5m","ct":"voBHIyL8xEEXA/XwSbS0DCZz"},"sizes":{"associate-foundations":716872,"developer-foundations":860020,"developer-professional":785588,"architect-foundations":292,"architect-professional":292}};
